@@ -792,7 +792,7 @@ func HasLegacyQuickshellTree() bool {
 	return err == nil && info.IsDir()
 }
 
-var detectableCompositors = []string{"niri", "Hyprland", "mango", "aqueous"}
+var detectableCompositors = []string{"niri", "Hyprland", "mango", "aqueous", "labwc"}
 
 func DetectCompositors() []string {
 	return detectCompositors(utils.CommandExists)
@@ -1529,6 +1529,10 @@ func SyncDMSConfigs(compositor string, logFunc func(string), sudoPassword string
 
 	if err := SyncGreetdAutoLogin(cacheDir, homeDir, logFunc, sudoPassword); err != nil {
 		logFunc(fmt.Sprintf("⚠ Warning: greeter auto-login sync failed: %v", err))
+	}
+
+	if err := syncGreeterEnvironment(compositor, homeDir, cacheDir, logFunc, sudoPassword); err != nil {
+		logFunc(fmt.Sprintf("⚠ Warning: Failed to sync keyboard layout and locale: %v", err))
 	}
 
 	if strings.ToLower(compositor) != "niri" {

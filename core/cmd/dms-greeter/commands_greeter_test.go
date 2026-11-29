@@ -11,7 +11,7 @@ import (
 )
 
 func TestCompositorFromCommand(t *testing.T) {
-	for _, compositor := range []string{"niri", "Hyprland", "sway", "aqueous"} {
+	for _, compositor := range []string{"niri", "Hyprland", "sway", "aqueous", "labwc", "mango", "scroll", "miracle-wm"} {
 		command := "env LIBSEAT_BACKEND=logind /usr/bin/dms-greeter --command " + compositor + " -C /etc/greetd/config"
 		if got := compositorFromCommand(command); got != strings.ToLower(compositor) {
 			t.Errorf("compositorFromCommand(%q) = %q", command, got)

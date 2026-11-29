@@ -16,7 +16,7 @@ import (
 	"github.com/duxlabs-dev/dux-greeter/core/internal/utils"
 )
 
-func installGreeter(nonInteractive bool) error {
+func installGreeter(nonInteractive bool, compositor string) error {
 	fmt.Println("=== DMS Greeter Installation ===")
 
 	logFunc := func(msg string) {
@@ -57,21 +57,14 @@ func installGreeter(nonInteractive bool) error {
 	fmt.Println("\nDetecting installed compositors...")
 	compositors := greeter.DetectCompositors()
 	if len(compositors) == 0 {
-		return fmt.Errorf("no supported compositors found (niri, Hyprland, mango, or aqueous required)")
+		return fmt.Errorf("no supported compositors found (niri, Hyprland, mango, aqueous, or labwc required)")
 	}
 
-	var selectedCompositor string
-	if len(compositors) == 1 {
-		selectedCompositor = compositors[0]
-		fmt.Printf("✓ Found compositor: %s\n", selectedCompositor)
-	} else {
-		var err error
-		selectedCompositor, err = promptCompositorChoice(compositors)
-		if err != nil {
-			return err
-		}
-		fmt.Printf("✓ Selected compositor: %s\n", selectedCompositor)
+	selectedCompositor, err := chooseCompositor(compositors, compositor, nonInteractive)
+	if err != nil {
+		return err
 	}
+	fmt.Printf("✓ Using compositor: %s\n", selectedCompositor)
 
 	fmt.Println("\nSetting up dms-greeter group and permissions...")
 	if err := greeter.SetupDMSGroup(logFunc, ""); err != nil {
@@ -122,7 +115,7 @@ func installGreeter(nonInteractive bool) error {
 	return nil
 }
 
-func enableGreeter(nonInteractive bool) error {
+func enableGreeter(nonInteractive bool, compositor string) error {
 	fmt.Println("=== DMS Greeter Enable ===")
 	fmt.Println()
 
@@ -200,21 +193,14 @@ func enableGreeter(nonInteractive bool) error {
 	}
 
 	if len(compositors) == 0 {
-		return fmt.Errorf("no supported compositors found (niri, Hyprland, sway, mango, or aqueous required)")
+		return fmt.Errorf("no supported compositors found (niri, Hyprland, sway, mango, aqueous, or labwc required)")
 	}
 
-	var selectedCompositor string
-	if len(compositors) == 1 {
-		selectedCompositor = compositors[0]
-		fmt.Printf("✓ Found compositor: %s\n", selectedCompositor)
-	} else {
-		var err error
-		selectedCompositor, err = promptCompositorChoice(compositors)
-		if err != nil {
-			return err
-		}
-		fmt.Printf("✓ Selected compositor: %s\n", selectedCompositor)
+	selectedCompositor, err := chooseCompositor(compositors, compositor, nonInteractive)
+	if err != nil {
+		return err
 	}
+	fmt.Printf("✓ Using compositor: %s\n", selectedCompositor)
 
 	if err := greeter.ConfigureGreetd("", selectedCompositor, logFunc, ""); err != nil {
 		return fmt.Errorf("failed to configure greetd: %w", err)

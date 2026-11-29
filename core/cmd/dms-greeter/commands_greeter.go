@@ -7,6 +7,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/log"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/greeter"
 	sharedpam "github.com/duxlabs-dev/dux-greeter/core/internal/pam"
+	"github.com/duxlabs-dev/dux-greeter/core/internal/privesc"
 	"github.com/spf13/cobra"
 )
 
@@ -24,10 +25,14 @@ var greeterInstallCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		yes, _ := cmd.Flags().GetBool("yes")
 		term, _ := cmd.Flags().GetBool("terminal")
+		compositor, _ := cmd.Flags().GetString("compositor")
 		if term {
 			installCmd := "dms-greeter install"
 			if yes {
 				installCmd += " --yes"
+			}
+			if compositor != "" {
+				installCmd += " --compositor " + privesc.QuoteArgsForShell([]string{compositor})
 			}
 			installCmd += "; echo; echo \"Install finished. Closing in 3 seconds...\"; sleep 3"
 			if err := runCommandInTerminal(installCmd); err != nil {
@@ -35,7 +40,7 @@ var greeterInstallCmd = &cobra.Command{
 			}
 			return
 		}
-		if err := installGreeter(yes); err != nil {
+		if err := installGreeter(yes, compositor); err != nil {
 			log.Fatalf("Error installing greeter: %v", err)
 		}
 	},
@@ -117,10 +122,14 @@ var greeterEnableCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		yes, _ := cmd.Flags().GetBool("yes")
 		term, _ := cmd.Flags().GetBool("terminal")
+		compositor, _ := cmd.Flags().GetString("compositor")
 		if term {
 			enableCmd := "dms-greeter enable"
 			if yes {
 				enableCmd += " --yes"
+			}
+			if compositor != "" {
+				enableCmd += " --compositor " + privesc.QuoteArgsForShell([]string{compositor})
 			}
 			enableCmd += "; echo; echo \"Enable finished. Closing in 3 seconds...\"; sleep 3"
 			if err := runCommandInTerminal(enableCmd); err != nil {
@@ -128,7 +137,7 @@ var greeterEnableCmd = &cobra.Command{
 			}
 			return
 		}
-		if err := enableGreeter(yes); err != nil {
+		if err := enableGreeter(yes, compositor); err != nil {
 			log.Fatalf("Error enabling greeter: %v", err)
 		}
 	},
@@ -203,6 +212,8 @@ func init() {
 	greeterInstallCmd.Flags().BoolP("terminal", "t", false, "Run in a new terminal (for entering sudo password)")
 	greeterEnableCmd.Flags().BoolP("yes", "y", false, "Non-interactive: skip confirmation prompt")
 	greeterEnableCmd.Flags().BoolP("terminal", "t", false, "Run in a new terminal (for entering sudo password)")
+	greeterInstallCmd.Flags().String("compositor", "", "Compositor the greeter runs on when several are installed")
+	greeterEnableCmd.Flags().String("compositor", "", "Compositor the greeter runs on when several are installed")
 	greeterUninstallCmd.Flags().BoolP("yes", "y", false, "Non-interactive: skip confirmation prompt")
 	greeterUninstallCmd.Flags().BoolP("terminal", "t", false, "Run in a new terminal (for entering sudo password)")
 	greeterUnlinkCmd.Flags().BoolP("yes", "y", false, "Non-interactive: skip confirmation prompt")

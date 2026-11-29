@@ -153,6 +153,7 @@ func setupEnvironment(opts Options) error {
 	setEnvDefault("RUST_LOG", "warn")
 	setEnvDefault("NIRI_LOG", "warn")
 
+	applySyncedEnv(filepath.Join(opts.CacheDir, SyncedEnvFile))
 	applyUserCursor(filepath.Join(opts.CacheDir, "settings.json"))
 	return nil
 }

@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-go/log"
@@ -28,6 +29,26 @@ hl.config({
 })
 `
 
+var labwcAdminConfigDir = "/etc/greetd/labwc"
+
+// labwc loads its built-in binds, W-Return runs a terminal, unless the config defines at least one.
+const labwcBaseConfig = `<?xml version="1.0"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="XF86Launch9">
+      <action name="None" />
+    </keybind>
+  </keyboard>
+  <mouse>
+    <context name="Root">
+      <mousebind button="Left" action="Press">
+        <action name="None" />
+      </mousebind>
+    </context>
+  </mouse>
+</labwc_config>
+`
+
 const aqueousBaseConfig = `[keybinds]
 spawn_terminal = []
 toggle_start_menu = []
@@ -40,6 +61,12 @@ type launchPlan struct {
 	logTag string
 	argv   []string
 	env    []string
+}
+
+var supportedCompositors = []string{"niri", "hyprland", "sway", "scroll", "miracle", "miracle-wm", "labwc", "mango", "mangowc", "aqueous"}
+
+func IsSupportedCompositor(name string) bool {
+	return slices.Contains(supportedCompositors, strings.ToLower(name))
 }
 
 func buildPlan(compositor, configPath, qsCmd string) (launchPlan, error) {
@@ -170,10 +197,40 @@ func buildLabwcPlan(configPath, qsCmd string) (launchPlan, error) {
 	if err := requireCommand("labwc"); err != nil {
 		return launchPlan{}, err
 	}
-	if configPath != "" {
-		return launchPlan{logTag: "labwc", argv: []string{"labwc", "--config", configPath, "--session", qsCmd}}, nil
+
+	configDir, err := labwcConfigDir()
+	if err != nil {
+		return launchPlan{}, err
 	}
-	return launchPlan{logTag: "labwc", argv: []string{"labwc", "--session", qsCmd}}, nil
+	rcPath, err := labwcRcPath(configPath, configDir)
+	if err != nil {
+		return launchPlan{}, err
+	}
+
+	argv := []string{"labwc", "--config-dir", configDir}
+	if rcPath != "" {
+		argv = append(argv, "--config", rcPath)
+	}
+	// labwc starts Xwayland on the first X11 connection: the UI probes DISPLAY, and pipewire's X11 bell holds it once labwc exports it to user services.
+	env := []string{"LABWC_UPDATE_ACTIVATION_ENV=0"}
+	return launchPlan{logTag: "labwc", argv: append(argv, "--session", "env -u DISPLAY "+qsCmd), env: env}, nil
+}
+
+func labwcConfigDir() (string, error) {
+	if isDir(labwcAdminConfigDir) {
+		return labwcAdminConfigDir, nil
+	}
+	return os.MkdirTemp("", "dms-greeter-labwc-*")
+}
+
+func labwcRcPath(configPath, configDir string) (string, error) {
+	if configPath != "" {
+		return configPath, nil
+	}
+	if _, err := os.Stat(filepath.Join(configDir, "rc.xml")); err == nil {
+		return "", nil
+	}
+	return writeTempConfig(labwcBaseConfig, ".xml")
 }
 
 func buildMangoPlan(configPath, qsCmd string) (launchPlan, error) {

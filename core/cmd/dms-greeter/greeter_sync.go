@@ -172,7 +172,7 @@ func syncGreeter(nonInteractive bool, forceAuth bool, local bool, profileOnly bo
 		if response == "n" || response == "no" {
 			return fmt.Errorf("greeter must be enabled before syncing")
 		}
-		if err := enableGreeter(false); err != nil {
+		if err := enableGreeter(false, ""); err != nil {
 			return err
 		}
 	}
@@ -499,6 +499,24 @@ func buildAndInstallLocalGreeter(checkout localGreeterCheckout, logFunc func(str
 		return "", err
 	}
 	return installedPath, nil
+}
+
+func chooseCompositor(compositors []string, requested string, nonInteractive bool) (string, error) {
+	if requested != "" {
+		for _, comp := range compositors {
+			if strings.EqualFold(comp, requested) {
+				return comp, nil
+			}
+		}
+		return "", fmt.Errorf("compositor %q is not installed (found: %s)", requested, strings.Join(compositors, ", "))
+	}
+	if len(compositors) == 1 {
+		return compositors[0], nil
+	}
+	if nonInteractive {
+		return "", fmt.Errorf("multiple compositors found (%s); pass --compositor to choose one", strings.Join(compositors, ", "))
+	}
+	return promptCompositorChoice(compositors)
 }
 
 func promptCompositorChoice(compositors []string) (string, error) {

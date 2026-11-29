@@ -25,16 +25,19 @@ func detectConfiguredCompositor() string {
 }
 
 func compositorFromCommand(command string) string {
-	command = strings.ToLower(command)
-	switch {
-	case strings.Contains(command, "--command niri"):
-		return "niri"
-	case strings.Contains(command, "--command hyprland"):
-		return "hyprland"
-	case strings.Contains(command, "--command sway"):
-		return "sway"
-	case strings.Contains(command, "--command aqueous"):
-		return "aqueous"
+	fields := strings.Fields(strings.ToLower(command))
+	for i, field := range fields {
+		name, inline := strings.CutPrefix(field, "--command=")
+		switch {
+		case inline:
+		case field == "--command" && i+1 < len(fields):
+			name = fields[i+1]
+		default:
+			continue
+		}
+		if launcher.IsSupportedCompositor(name) {
+			return name
+		}
 	}
 	return ""
 }
@@ -272,19 +275,17 @@ func checkGreeterStatus() error {
 
 			compositor := detectConfiguredCompositor()
 			switch compositor {
-			case "niri":
-				fmt.Println("  Compositor: niri")
+			case "":
+				fmt.Println("  Compositor: unknown")
 			case "hyprland":
 				fmt.Println("  Compositor: Hyprland")
 				if warning := hyprlandConfigWarning(configuredCommand); warning != "" {
 					fmt.Println(warning)
 				}
-			case "sway":
-				fmt.Println("  Compositor: sway")
 			case "aqueous":
 				fmt.Println("  Compositor: Aqueous")
 			default:
-				fmt.Println("  Compositor: unknown")
+				fmt.Printf("  Compositor: %s\n", compositor)
 			}
 		} else {
 			fmt.Println("  ✗ Greeter is NOT enabled")

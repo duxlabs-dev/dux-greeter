@@ -164,7 +164,9 @@ uses `programs.aqueous.package` when available, falling back to `pkgs.aqueous`.
 `dms-greeter sync` copies your Dux Shell theme, wallpaper, and settings
 into the greeter cache, so the login screen matches your desktop. Greeter
 options live in DMS under **Settings → Greeter** - the greeter itself only
-reads the synced files.
+reads the synced files. Sync also carries your keyboard layout (`XKB_DEFAULT_*`)
+and locale to the login screen, read from your session and, when labwc runs the
+greeter, from labwc's `environment` file.
 
 **Multi User**
 Log in as any system user, with per-user themes and profile images in the user
@@ -223,6 +225,7 @@ Only niri has a generated greeter config path managed by `dms-greeter sync`:
 
 - niri: `dms-greeter sync` writes the generated greeter config to `/etc/greetd/niri/config.kdl`. Add local manual tweaks in `/etc/greetd/niri_overrides.kdl`.
 - Aqueous: the launcher starts `aqueous` directly with XWayland disabled and stops it when Quickshell exits. `-C` selects a greeter TOML file used for WM, layout, input, rules, and outputs. Keep desktop autostarts and application shortcuts out of this file; the default disables application, screenshot, lock, and overview shortcuts.
+- labwc: the launcher starts `labwc` with its own config directory, so `~/.config/labwc` and `/etc/xdg/labwc` (including `autostart`) are not read, and labwc's built-in key and mouse bindings are off. To customize the greeter, create `/etc/greetd/labwc` with your own `rc.xml`, `environment`, or `autostart`. `-C` selects only the `rc.xml`.
 - Other compositors use a launcher-generated config by default. For a custom compositor config, add `-C /path/to/config` to the `dms-greeter` command in `/etc/greetd/config.toml`.
 - Hyprland: requires Hyprland 0.55 or newer. A `-C` config must be Lua (see `assets/examples/dms-hypr.lua`); the launcher appends the greeter launch to it. A hyprlang config is ignored with a warning and the built-in config is used.
 

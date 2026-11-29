@@ -35,3 +35,6 @@ jobs:
 
       - name: Run NixOS greeter module test
         run: nix build .#nixosTests.x86_64-linux.greeter-niri-module -L
+
+      - name: Run NixOS labwc greeter login test
+        run: nix build .#nixosTests.x86_64-linux.greeter-labwc -L

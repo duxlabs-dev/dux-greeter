@@ -110,6 +110,25 @@ func sessionEnv(sessionID string, entry sessionDesktopEntry) []string {
 	return env
 }
 
+// A key listed twice resolves to its first entry in libc, so appending alone never overrides.
+func replaceEnv(base, overrides []string) []string {
+	overridden := make(map[string]bool, len(overrides))
+	for _, entry := range overrides {
+		key, _, _ := strings.Cut(entry, "=")
+		overridden[key] = true
+	}
+
+	env := make([]string, 0, len(base)+len(overrides))
+	for _, entry := range base {
+		key, _, _ := strings.Cut(entry, "=")
+		if overridden[key] {
+			continue
+		}
+		env = append(env, entry)
+	}
+	return append(env, overrides...)
+}
+
 // parseExecString splits a Desktop Entry Exec= value into argv without
 // involving a shell, mirroring quickshell's DesktopEntry::parseExecString
 // (string quoting, value escapes, field code stripping).
@@ -197,7 +216,7 @@ func LaunchSessionByID(sessionID string) error {
 		return fmt.Errorf("session %q command %q not found: %w", sessionID, argv[0], err)
 	}
 
-	env := append(os.Environ(), sessionEnv(sessionID, entry)...)
+	env := replaceEnv(os.Environ(), sessionEnv(sessionID, entry))
 	redirectSessionOutput()
 	return syscall.Exec(resolved, argv, env)
 }
