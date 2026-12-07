@@ -7,7 +7,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -25,7 +24,6 @@ type Options struct {
 	RememberLastSession string
 	RememberLastUser    string
 	Debug               bool
-	QSChild             bool
 	QtBase              qtbase.Locator
 }
 
@@ -174,15 +172,8 @@ func exportRememberFlag(value, rememberVar, saveVar string) error {
 
 // Checked before the compositor starts: without a runtime it would come up with no UI.
 func uiCommand(opts Options) (string, error) {
-	if opts.QSChild {
-		qsBin, err := resolveQuickshellBinary()
-		if err != nil {
-			return "", err
-		}
-		return fmt.Sprintf("%s -p %s", qsBin, opts.ShellDir), nil
-	}
 	if _, err := qtbase.Locate(opts.QtBase); err != nil {
-		return "", fmt.Errorf("%w\nto run the UI on upstream quickshell instead, pass --qs-child", err)
+		return "", err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -194,15 +185,6 @@ func uiCommand(opts Options) (string, error) {
 		return "", err
 	}
 	return fmt.Sprintf("%s %s -p %s", exe, qtbase.Subcommand, opts.ShellDir), nil
-}
-
-func resolveQuickshellBinary() (string, error) {
-	for _, candidate := range []string{"qs", "quickshell"} {
-		if _, err := exec.LookPath(candidate); err == nil {
-			return candidate, nil
-		}
-	}
-	return "", fmt.Errorf("neither 'qs' nor 'quickshell' was found in PATH")
 }
 
 func setEnvDefault(key, value string) {
