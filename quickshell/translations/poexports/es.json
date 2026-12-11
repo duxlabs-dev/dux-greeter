@@ -1,77 +1,77 @@
 {
   "Authenticating...": {
-    "Authenticating...": ""
+    "Authenticating...": "Autenticando..."
   },
   "Authentication error - try again": {
     "Authentication error - try again": "Error de autenticación - intenta de nuevo"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "Error de autenticación: intento %1 de %2"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "Error de autenticación: puede ocurrir un bloqueo"
   },
   "Authentication failed - try again": {
     "Authentication failed - try again": "Autenticación fallida - intenta de nuevo"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "Inicio de sesión automático"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "Esperando autenticación facial"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "Esperando autenticación por huella dactilar"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "Esperando autenticación por huella dactilar o llave de seguridad"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "Esperando autenticación por llave de seguridad"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "Volver a la lista de usuarios"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "Reconocimiento facial"
   },
   "Fingerprint": {
-    "Fingerprint": ""
+    "Fingerprint": "Huella dactilar"
   },
   "Hide password": {
-    "Hide password": ""
+    "Hide password": "Ocultar contraseña"
   },
   "Keyboard": {
     "Keyboard": "Teclado"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "Iniciando sesión..."
   },
   "Login": {
     "Login": "Iniciar sesión"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "¿No estás en la lista?"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "Contraseña..."
   },
   "Power Options": {
-    "Power Options": ""
+    "Power Options": "Opciones de energía"
   },
   "Security key": {
-    "Security key": ""
+    "Security key": "Clave de seguridad"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "Seleccionar usuario..."
   },
   "Show password": {
-    "Show password": ""
+    "Show password": "Mostrar contraseña"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "Demasiados intentos fallidos: la cuenta puede estar bloqueada"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "Nombre de usuario..."
   }
 }

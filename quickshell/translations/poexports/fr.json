@@ -1,77 +1,77 @@
 {
   "Authenticating...": {
-    "Authenticating...": ""
+    "Authenticating...": "Authentification…"
   },
   "Authentication error - try again": {
-    "Authentication error - try again": "Erreur d'authentification - essayez à nouveau"
+    "Authentication error - try again": "Erreur d’authentification – réessayez"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "Échec de l’authentification – tentative %1 sur %2"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "Échec de l’authentification – un verrouillage peut survenir"
   },
   "Authentication failed - try again": {
-    "Authentication failed - try again": ""
+    "Authentication failed - try again": "Échec de l’authentification – réessayez"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "Connexion automatique"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "En attente de l’authentification faciale"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "En attente de l’authentification par empreinte digitale"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "En attente de l’authentification par empreinte digitale ou clé de sécurité"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "En attente de l’authentification par clé de sécurité"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "Retour à la liste des utilisateurs"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "Reconnaissance faciale"
   },
   "Fingerprint": {
-    "Fingerprint": ""
+    "Fingerprint": "Empreinte digitale"
   },
   "Hide password": {
-    "Hide password": ""
+    "Hide password": "Masquer le mot de passe"
   },
   "Keyboard": {
-    "Keyboard": ""
+    "Keyboard": "Clavier"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "Connexion…"
   },
   "Login": {
-    "Login": ""
+    "Login": "Connexion"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "Non répertorié ?"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "Mot de passe…"
   },
   "Power Options": {
-    "Power Options": ""
+    "Power Options": "Options d’alimentation"
   },
   "Security key": {
-    "Security key": ""
+    "Security key": "Clé de sécurité"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "Sélectionner un utilisateur…"
   },
   "Show password": {
-    "Show password": ""
+    "Show password": "Afficher le mot de passe"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "Trop de tentatives échouées – le compte est peut-être verrouillé"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "Nom d’utilisateur…"
   }
 }

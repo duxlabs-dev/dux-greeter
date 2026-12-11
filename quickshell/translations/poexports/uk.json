@@ -1,0 +1,77 @@
+{
+  "Authenticating...": {
+    "Authenticating...": "Автентифікація.."
+  },
+  "Authentication error - try again": {
+    "Authentication error - try again": "Помилка автентифікації — спробуйте ще раз"
+  },
+  "Authentication failed - attempt %1 of %2": {
+    "Authentication failed - attempt %1 of %2": "Помилка автентифікації — спроба %1 з %2"
+  },
+  "Authentication failed - lockout can occur": {
+    "Authentication failed - lockout can occur": "Помилка автентифікації — можливе блокування"
+  },
+  "Authentication failed - try again": {
+    "Authentication failed - try again": "Невдала автентифікація — спробуйте ще раз"
+  },
+  "Auto-login": {
+    "Auto-login": "Автоматичний вхід"
+  },
+  "Awaiting face authentication": {
+    "Awaiting face authentication": "Очікування автентифікації за обличчям"
+  },
+  "Awaiting fingerprint authentication": {
+    "Awaiting fingerprint authentication": "Очікування автентифікації за відбитком пальця"
+  },
+  "Awaiting fingerprint or security key authentication": {
+    "Awaiting fingerprint or security key authentication": "Очікування автентифікації за відбитком пальця або ключем безпеки"
+  },
+  "Awaiting security key authentication": {
+    "Awaiting security key authentication": "Очікування автентифікації за ключем безпеки"
+  },
+  "Back to user list": {
+    "Back to user list": "Назад до списку користувачів"
+  },
+  "Face recognition": {
+    "Face recognition": "Розпізнавання обличчя"
+  },
+  "Fingerprint": {
+    "Fingerprint": "Відбиток пальця"
+  },
+  "Hide password": {
+    "Hide password": "Приховати пароль"
+  },
+  "Keyboard": {
+    "Keyboard": "Клавіатура"
+  },
+  "Logging in...": {
+    "Logging in...": "Вхід..."
+  },
+  "Login": {
+    "Login": "Увійти"
+  },
+  "Not listed?": {
+    "Not listed?": "Немає у списку?"
+  },
+  "Password...": {
+    "Password...": "Пароль..."
+  },
+  "Power Options": {
+    "Power Options": "Параметри живлення"
+  },
+  "Security key": {
+    "Security key": "Ключ безпеки"
+  },
+  "Select user...": {
+    "Select user...": "Виберіть користувача..."
+  },
+  "Show password": {
+    "Show password": "Показати пароль"
+  },
+  "Too many failed attempts - account may be locked": {
+    "Too many failed attempts - account may be locked": "Забагато невдалих спроб — обліковий запис може бути заблоковано"
+  },
+  "Username...": {
+    "Username...": "Ім'я користувача..."
+  }
+}
