@@ -1,0 +1,77 @@
+{
+  "Authenticating...": {
+    "Authenticating...": "Mengautentikasi..."
+  },
+  "Authentication error - try again": {
+    "Authentication error - try again": "Autentikasi error - coba lagi"
+  },
+  "Authentication failed - attempt %1 of %2": {
+    "Authentication failed - attempt %1 of %2": "Autentikasi gagal - percobaan %1 dari %2"
+  },
+  "Authentication failed - lockout can occur": {
+    "Authentication failed - lockout can occur": "Autentikasi gagal - akses dapat diblokir"
+  },
+  "Authentication failed - try again": {
+    "Authentication failed - try again": "Autentikasi gagal - coba lagi"
+  },
+  "Auto-login": {
+    "Auto-login": "Masuk otomatis"
+  },
+  "Awaiting face authentication": {
+    "Awaiting face authentication": "Menunggu autentikasi wajah"
+  },
+  "Awaiting fingerprint authentication": {
+    "Awaiting fingerprint authentication": "Menunggu autentikasi sidik jari"
+  },
+  "Awaiting fingerprint or security key authentication": {
+    "Awaiting fingerprint or security key authentication": "Menunggu autentikasi sidik jari atau kunci keamanan"
+  },
+  "Awaiting security key authentication": {
+    "Awaiting security key authentication": "Menunggu autentikasi kunci keamanan"
+  },
+  "Back to user list": {
+    "Back to user list": "Kembali ke daftar user"
+  },
+  "Face recognition": {
+    "Face recognition": "Pengenalan wajah"
+  },
+  "Fingerprint": {
+    "Fingerprint": "Sidik jari"
+  },
+  "Hide password": {
+    "Hide password": "Sembunyikan kata sandi"
+  },
+  "Keyboard": {
+    "Keyboard": "Keyboard"
+  },
+  "Logging in...": {
+    "Logging in...": "Sedang masuk..."
+  },
+  "Login": {
+    "Login": "Masuk"
+  },
+  "Not listed?": {
+    "Not listed?": "Tidak terdaftar?"
+  },
+  "Password...": {
+    "Password...": "Kata sandi..."
+  },
+  "Power Options": {
+    "Power Options": "Pengaturan Daya"
+  },
+  "Security key": {
+    "Security key": "Kunci keamanan"
+  },
+  "Select user...": {
+    "Select user...": "Pilih user..."
+  },
+  "Show password": {
+    "Show password": "Tampilkan kata sandi"
+  },
+  "Too many failed attempts - account may be locked": {
+    "Too many failed attempts - account may be locked": "Kebanyakan coba-coba yang gagal - akunnya mungkin bakal terkunci"
+  },
+  "Username...": {
+    "Username...": "Nama user..."
+  }
+}

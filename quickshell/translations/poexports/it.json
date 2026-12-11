@@ -18,16 +18,16 @@
     "Auto-login": "Accesso automatico"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": "In attesa dell’autenticazione con viso"
+    "Awaiting face authentication": "In attesa del riconoscimento del viso"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": "In attesa dell’autenticazione con impronta digitale"
+    "Awaiting fingerprint authentication": "In attesa dell’autenticazione tramite impronta digitale"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": "In attesa dell’autenticazione con impronta digitale o chiave di sicurezza"
+    "Awaiting fingerprint or security key authentication": "In attesa dell’autenticazione tramite impronta digitale o chiave di sicurezza"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": "In attesa dell’autenticazione con chiave di sicurezza"
+    "Awaiting security key authentication": "In attesa dell’autenticazione tramite chiave di sicurezza"
   },
   "Back to user list": {
     "Back to user list": "Torna all’elenco utenti"

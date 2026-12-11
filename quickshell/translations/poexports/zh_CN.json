@@ -18,16 +18,16 @@
     "Auto-login": ""
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "等待人脸认证"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "等待指纹认证"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "等待指纹或安全密钥认证"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "等待安全密钥认证"
   },
   "Back to user list": {
     "Back to user list": ""
@@ -45,7 +45,7 @@
     "Keyboard": "键盘"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "登录中…"
   },
   "Login": {
     "Login": "登录"
@@ -54,7 +54,7 @@
     "Not listed?": ""
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "密码…"
   },
   "Power Options": {
     "Power Options": "电源选项"

@@ -1,77 +1,77 @@
 {
   "Authenticating...": {
-    "Authenticating...": ""
+    "Authenticating...": "Kimlik doğrulanıyor..."
   },
   "Authentication error - try again": {
     "Authentication error - try again": "Kimlik doğrulama hatası - tekrar dene"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "Kimlik doğrulama başarısız - deneme %1 / %2"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "Kimlik doğrulama başarısız - hesap kilitlenebilir"
   },
   "Authentication failed - try again": {
-    "Authentication failed - try again": ""
+    "Authentication failed - try again": "Kimlik doğrulama başarısız - tekrar dene"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "Otomatik giriş"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "Yüz doğrulaması bekleniyor"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "Parmak izi doğrulaması bekleniyor"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "Parmak izi veya güvenlik anahtarı doğrulaması bekleniyor"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "Güvenlik anahtarı doğrulaması bekleniyor"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "Kullanıcı listesine dön"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "Yüz tanıma"
   },
   "Fingerprint": {
     "Fingerprint": "Parmak izi"
   },
   "Hide password": {
-    "Hide password": ""
+    "Hide password": "Şifreyi gizle"
   },
   "Keyboard": {
     "Keyboard": "Klavye"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "Giriş yapılıyor..."
   },
   "Login": {
     "Login": "Oturum Aç"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "Listede yok mu?"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "Parola..."
   },
   "Power Options": {
     "Power Options": "Güç Ayarları"
   },
   "Security key": {
-    "Security key": ""
+    "Security key": "Güvenlik anahtarı"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "Kullanıcı seç..."
   },
   "Show password": {
     "Show password": "Şifreyi göster"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "Çok fazla başarısız deneme - hesap kilitlenmiş olabilir"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "Kullanıcı adı..."
   }
 }

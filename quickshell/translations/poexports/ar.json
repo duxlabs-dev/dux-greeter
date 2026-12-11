@@ -6,34 +6,34 @@
     "Authentication error - try again": "خطأ في المصادقة - حاول مرة أخرى"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "فشل المصادقة - المحاولة %1 من %2"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "فشل المصادقة - قد يحدث قفل"
   },
   "Authentication failed - try again": {
     "Authentication failed - try again": "فشل التحقق - يرجى المحاولة مرة أخرى"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "تسجيل الدخول التلقائي"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "في انتظار مصادقة الوجه"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "في انتظار مصادقة بصمة الإصبع"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "في انتظار مصادقة بصمة الإصبع أو مفتاح الأمان"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "في انتظار مصادقة مفتاح الأمان"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "العودة إلى قائمة المستخدمين"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "التعرف على الوجه"
   },
   "Fingerprint": {
     "Fingerprint": "بصمة الإصبع"
@@ -45,16 +45,16 @@
     "Keyboard": "لوحة المفاتيح"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "جاري تسجيل الدخول..."
   },
   "Login": {
     "Login": "تسجيل الدخول"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "غير مدرج؟"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "كلمة المرور..."
   },
   "Power Options": {
     "Power Options": "خيارات الطاقة"
@@ -63,15 +63,15 @@
     "Security key": "مفتاح الأمان"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "اختر مستخدماً..."
   },
   "Show password": {
     "Show password": "عرض كلمة المرور"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "عدد كبير جداً من المحاولات الفاشلة - قد يتم قفل الحساب"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "اسم المستخدم..."
   }
 }

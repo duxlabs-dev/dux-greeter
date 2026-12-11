@@ -9,7 +9,7 @@
     "Authentication failed - attempt %1 of %2": "Authentifizierung fehlgeschlagen – Versuch %1 von %2"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": "Authentifizierung fehlgeschlagen – Sperrung kann auftreten"
+    "Authentication failed - lockout can occur": "Authentifizierung fehlgeschlagen – Aussperrung kann auftreten"
   },
   "Authentication failed - try again": {
     "Authentication failed - try again": "Authentifizierung fehlgeschlagen - erneut versuchen"
@@ -39,16 +39,16 @@
     "Fingerprint": "Fingerabdruck"
   },
   "Hide password": {
-    "Hide password": "Passwort verbergen"
+    "Hide password": "Passwort ausblenden"
   },
   "Keyboard": {
     "Keyboard": "Tastatur"
   },
   "Logging in...": {
-    "Logging in...": "Anmeldung ..."
+    "Logging in...": "Einloggen ..."
   },
   "Login": {
-    "Login": "Anmeldung"
+    "Login": "Login"
   },
   "Not listed?": {
     "Not listed?": "Nicht gelistet?"
