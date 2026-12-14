@@ -3,7 +3,7 @@ module github.com/duxlabs-dev/dux-greeter/core
 go 1.27.3
 
 require (
-	github.com/duxlabs-dev/dux-go v1.6.3-0.20261212213912-9beb1d421492
+	github.com/duxlabs-dev/dux-go v1.6.3-0.20261213142010-6fcd73cb85d6
 	github.com/sblinch/kdl-go v0.0.0-20260121213736-8b7053306ca6
 	github.com/spf13/cobra v1.10.2
 )

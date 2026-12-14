@@ -29,6 +29,8 @@ var rootCmd = &cobra.Command{
 	Long:  "DMS Greeter - a greetd login screen with the Dux Shell aesthetic.\n\nInvoked from greetd as: dms-greeter --command COMPOSITOR",
 	Args:  cobra.NoArgs,
 	RunE:  runGreeter,
+
+	SilenceUsage: true,
 }
 
 var versionCmd = &cobra.Command{

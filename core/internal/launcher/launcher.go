@@ -175,7 +175,7 @@ func uiCommand(opts Options) (string, error) {
 	if _, err := qtbase.Locate(opts.QtBase); err != nil {
 		return "", err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if output, err := qtbase.Command(ctx, "--version").CombinedOutput(); err != nil {
 		return "", fmt.Errorf("runtime unavailable: %w: %s", err, strings.TrimSpace(string(output)))
