@@ -103,10 +103,15 @@ Or run `dms-greeter install` for interactive setup - it installs greetd where ne
 
 ```bash
 git clone --recurse-submodules https://github.com/duxlabs-dev/dux-greeter.git
-cd dank-greeter
-make build
+cd dux-greeter
+make
 sudo make install
 ```
+
+`make` uses an installed dux-qt-base. When there is none, it builds the runtime
+from the `dux-qt-base` submodule and embeds it in `dms-greeter`, which needs
+CMake, Ninja and its [build dependencies](https://github.com/duxlabs-dev/dux-qt-base/blob/master/BUILD.md#dependencies),
+and a rebuild after every Qt update.
 
 Already cloned without submodules? Run `git submodule update --init` first -
 the shared widget library ([dux-qml-common](https://github.com/duxlabs-dev/dux-qml-common))
@@ -154,7 +159,7 @@ uses `programs.aqueous.package` when available, falling back to `pkgs.aqueous`.
 ### Requirements
 
 - [greetd](https://github.com/kennylevinsen/greetd)
-- dux-qt-base, the Dux build of [Quickshell](https://quickshell.org) that runs the UI (the `dux-qt-base` package, `libdux-qt-base0` on Debian and Ubuntu). The greeter refuses to start without it. `make QTBASE=1` builds it from the `dux-qt-base` submodule and embeds it in `dms-greeter` instead.
+- dux-qt-base, the Dux build of [Quickshell](https://quickshell.org) that runs the UI (the `dux-qt-base` package, `libdux-qt-base0` on Debian and Ubuntu). The greeter refuses to start without it. A source build embeds it when it is not installed, see [From Source](#from-source).
 - One of the supported compositors
 - Go 1.26+ (build only - the binary is pure Go, no CGO)
 

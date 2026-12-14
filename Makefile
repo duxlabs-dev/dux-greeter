@@ -13,6 +13,11 @@ DATA_DIR=$(PREFIX)/share
 SHELL_DIR=quickshell
 ASSETS_DIR=assets
 
+# Embed the dux-qt-base runtime when none is installed, so a plain `make` always starts.
+# QTBASE=0 or QTBASE=1 forces either way.
+QTBASE ?= $(if $(shell /sbin/ldconfig -p 2>/dev/null | grep -F libdux-qt-base.so.0),0,1)
+export QTBASE
+
 .PHONY: all build dev run clean test fmt vet update-common update-qtbase i18n-extract i18n-local i18n-test i18n-push i18n-sync i18n-check install install-bin uninstall uninstall-bin help
 
 all: build
@@ -93,6 +98,7 @@ uninstall: uninstall-bin
 help:
 	@echo "Build:"
 	@echo "  build              - Build the dms-greeter binary (release flags, UI embedded)"
+	@echo "                       embeds the dux-qt-base runtime when none is installed (QTBASE=0/1 to force)"
 	@echo "  dev                - Fast development build"
 	@echo "  run                - Build and preview the greeter against the in-repo quickshell config"
 	@echo "  clean / test / fmt / vet"

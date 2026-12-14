@@ -44,7 +44,7 @@ The Quickshell UI. `shell.qml` is the entry and only loads `GreeterSurface`.
 ## Build and run
 
 ```
-make build      # release binary, UI embedded (needs the submodule)
+make build      # release binary, UI embedded (needs the submodule); embeds dux-qt-base too when none is installed
 make dev        # fast go build, no embedded UI
 make test       # go test ./... under core
 ```
