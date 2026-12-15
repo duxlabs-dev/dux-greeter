@@ -20,6 +20,14 @@ Singleton {
         })
 
     property var location: null
+    // Both files reload when the selected user changes, and the location may differ between users.
+    readonly property bool ready: SettingsData.loaded && SessionData.loaded
+    onReadyChanged: {
+        if (!ready || refCount === 0)
+            return;
+        location = null;
+        forceRefresh();
+    }
     property int retryAttempts: 0
     property int maxRetryAttempts: 3
     property int retryDelay: 30000
@@ -128,35 +136,23 @@ Singleton {
     }
 
     function updateLocation() {
-        if (SettingsData.useAutoLocation) {
+        if (!ready)
+            return;
+
+        const region = SessionData.weatherFollowsRegion;
+        if (region ? SessionData.regionLocationAuto : SettingsData.useAutoLocation) {
             ipLocationFetcher.running = true;
             return;
         }
 
-        const coords = SessionData.weatherCoordinates;
-        const cityName = SessionData.weatherLocation;
-
-        if (coords) {
-            const parts = coords.split(",");
-            if (parts.length === 2) {
-                const lat = parseFloat(parts[0]);
-                const lon = parseFloat(parts[1]);
-                if (!isNaN(lat) && !isNaN(lon)) {
-                    setLocation(lat, lon);
-                    fetchWeather(lat, lon);
-                    return;
-                }
-            }
-        }
-
-        if (!cityName) {
-            root.handleWeatherFailure();
+        const location = region ? SessionData.regionLocation : SessionData.weatherLocation;
+        if (!location) {
+            handleNoLocation();
             return;
         }
 
-        const geocodeUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(cityName) + "&count=1&language=en&format=json";
-        cityGeocodeFetcher.command = lowPriorityCmd.concat(curlBaseCmd).concat([geocodeUrl]);
-        cityGeocodeFetcher.running = true;
+        setLocation(location.latitude, location.longitude);
+        fetchWeather(location.latitude, location.longitude);
     }
 
     function fetchWeather(lat, lon) {
@@ -205,6 +201,16 @@ Singleton {
         }
     }
 
+    function handleNoLocation() {
+        retryTimer.stop();
+        persistentRetryTimer.stop();
+        retryAttempts = 0;
+        persistentRetryCount = 0;
+        weather = Object.assign({}, weather, {
+            "available": false
+        });
+    }
+
     function handleWeatherFailure() {
         root.retryAttempts++;
         if (root.retryAttempts < root.maxRetryAttempts) {
@@ -248,41 +254,6 @@ Singleton {
 
                     root.setLocation(lat, lon);
                     root.fetchWeather(lat, lon);
-                } catch (e) {
-                    root.handleWeatherFailure();
-                }
-            }
-        }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root.handleWeatherFailure();
-            }
-        }
-    }
-
-    Process {
-        id: cityGeocodeFetcher
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = text.trim();
-                if (!raw || raw[0] !== "{") {
-                    root.handleWeatherFailure();
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(raw);
-                    const results = data.results;
-
-                    if (!results || results.length === 0) {
-                        throw new Error("No results found");
-                    }
-
-                    root.setLocation(results[0].latitude, results[0].longitude);
-                    root.fetchWeather();
                 } catch (e) {
                     root.handleWeatherFailure();
                 }

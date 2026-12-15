@@ -21,8 +21,11 @@ Singleton {
     property var materialWallpaperProfiles: Spec.SPEC.materialWallpaperProfiles.def
     property var monitorWallpapers: Spec.SPEC.monitorWallpapers.def
     property var monitorWallpaperFillModes: Spec.SPEC.monitorWallpaperFillModes.def
-    property string weatherLocation: Spec.SPEC.weatherLocation.def
-    property string weatherCoordinates: Spec.SPEC.weatherCoordinates.def
+    property var weatherLocation: Spec.SPEC.weatherLocation.def
+    property bool weatherLocationOverride: Spec.SPEC.weatherLocationOverride.def
+    property bool regionLocationAuto: Spec.SPEC.regionLocationAuto.def
+    property var regionLocation: Spec.SPEC.regionLocation.def
+    property bool weatherFollowsRegion: false
     property var desktopWidgetInstancePositions: Spec.SPEC.desktopWidgetInstancePositions.def
     property var lockScreenAutoPositions: Spec.SPEC.lockScreenAutoPositions.def
     property var greeterAutoPositions: Spec.SPEC.greeterAutoPositions.def
@@ -51,6 +54,17 @@ Singleton {
             }
             const value = spec.coerce ? spec.coerce(session[key]) : session[key];
             root[key] = value !== undefined ? value : SpecUtil.cloneDef(spec.def);
+        }
+        const version = session.configVersion ?? 0;
+        weatherFollowsRegion = version >= 9 && !weatherLocationOverride;
+        if (version < 9 && !weatherLocation) {
+            // Older sessions store "lat,lon" and leave out New York, which was the default then.
+            const coordinates = session.weatherCoordinates ?? (version > 0 ? "40.7128,-74.0060" : "");
+            const [latitude, longitude] = coordinates.split(",").map(parseFloat);
+            weatherLocation = Spec.coerceLocation({
+                "latitude": latitude,
+                "longitude": longitude
+            });
         }
         loaded = true;
     }
