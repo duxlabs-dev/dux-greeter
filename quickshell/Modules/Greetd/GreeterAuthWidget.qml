@@ -499,7 +499,7 @@ Item {
                     property bool syncingFromState: false
                     readonly property bool masked: GreeterState.showPasswordInput && !passwordBox.showPassword
                     readonly property bool dotted: root.dots && masked
-                    readonly property bool tabStartsExternalAuth: GreeterState.showPasswordInput && text.length === 0 && (root.host?.greeterExternalAuthAvailable ?? false) && !root.host.externalAuthInProgress && !GreeterState.pendingPasswordResponse && Greetd.state === GreetdState.Inactive && !GreeterState.unlocking
+                    readonly property bool tabStartsExternalAuth: GreeterState.showPasswordInput && text.length === 0 && (root.host?.greeterExternalAuthAvailable ?? false) && !root.host.externalAuthInProgress && (Greetd.state === GreetdState.Inactive || GreeterState.pendingPasswordResponse) && !GreeterState.unlocking
 
                     anchors.left: placeholder.left
                     anchors.leftMargin: -contentPadding

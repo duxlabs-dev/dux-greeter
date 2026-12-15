@@ -645,11 +645,14 @@ Item {
             return;
         const hasPasswordBuffer = GreeterState.passwordBuffer && GreeterState.passwordBuffer.length > 0;
         if (Greetd.state !== GreetdState.Inactive) {
-            if (GreeterState.pendingPasswordResponse && submitPassword)
+            if (!submitPassword && !hasPasswordBuffer && GreeterState.pendingPasswordResponse && root.greeterExternalAuthAvailable)
+                Greetd.cancelSession();
+            else if (GreeterState.pendingPasswordResponse && submitPassword)
                 submitBufferedPassword();
             else if (submitPassword)
                 GreeterState.passwordSubmitRequested = true;
-            return;
+            if (Greetd.state !== GreetdState.Inactive)
+                return;
         }
         if (!submitPassword && !hasPasswordBuffer && !root.greeterExternalAuthAvailable)
             return;
