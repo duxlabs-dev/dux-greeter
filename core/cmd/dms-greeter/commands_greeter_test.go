@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/duxlabs-dev/dux-greeter/core/internal/greeter"
 	sharedpam "github.com/duxlabs-dev/dux-greeter/core/internal/pam"
 	"github.com/spf13/cobra"
 )
@@ -13,11 +14,11 @@ import (
 func TestCompositorFromCommand(t *testing.T) {
 	for _, compositor := range []string{"niri", "Hyprland", "sway", "aqueous", "labwc", "mango", "scroll", "miracle-wm"} {
 		command := "env LIBSEAT_BACKEND=logind /usr/bin/dms-greeter --command " + compositor + " -C /etc/greetd/config"
-		if got := compositorFromCommand(command); got != strings.ToLower(compositor) {
-			t.Errorf("compositorFromCommand(%q) = %q", command, got)
+		if got := greeter.CompositorFromCommand(command); got != strings.ToLower(compositor) {
+			t.Errorf("CompositorFromCommand(%q) = %q", command, got)
 		}
 	}
-	if got := compositorFromCommand(""); got != "" {
+	if got := greeter.CompositorFromCommand(""); got != "" {
 		t.Errorf("empty command returned %q", got)
 	}
 }

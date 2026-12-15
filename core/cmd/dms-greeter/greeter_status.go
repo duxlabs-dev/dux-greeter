@@ -21,25 +21,7 @@ func isGreeterEnabled() bool {
 }
 
 func detectConfiguredCompositor() string {
-	return compositorFromCommand(readDefaultSessionCommand("/etc/greetd/config.toml"))
-}
-
-func compositorFromCommand(command string) string {
-	fields := strings.Fields(strings.ToLower(command))
-	for i, field := range fields {
-		name, inline := strings.CutPrefix(field, "--command=")
-		switch {
-		case inline:
-		case field == "--command" && i+1 < len(fields):
-			name = fields[i+1]
-		default:
-			continue
-		}
-		if launcher.IsSupportedCompositor(name) {
-			return name
-		}
-	}
-	return ""
+	return greeter.CompositorFromCommand(readDefaultSessionCommand("/etc/greetd/config.toml"))
 }
 
 func stripTomlComment(line string) string {
@@ -185,25 +167,8 @@ func extractGreeterShellDirFromCommand(command string) string {
 	return ""
 }
 
-// Last occurrence wins, as pflag resolves repeated flags.
-func extractCompositorConfigFromCommand(command string) string {
-	tokens := strings.Fields(command)
-	path := ""
-	for i := 0; i < len(tokens); i++ {
-		token := strings.Trim(tokens[i], "\"")
-		switch {
-		case (token == "-C" || token == "--config") && i+1 < len(tokens):
-			path = strings.Trim(tokens[i+1], "\"")
-			i++
-		case strings.HasPrefix(token, "--config="):
-			path = strings.Trim(strings.TrimPrefix(token, "--config="), "\"")
-		}
-	}
-	return path
-}
-
 func hyprlandConfigWarning(command string) string {
-	path := extractCompositorConfigFromCommand(command)
+	path := greeter.CompositorConfigFromCommand(command)
 	if path == "" {
 		return ""
 	}

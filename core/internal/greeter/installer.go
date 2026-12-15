@@ -4,7 +4,9 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/user"
@@ -15,6 +17,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-greeter/core/internal/config"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/distros"
+	"github.com/duxlabs-dev/dux-greeter/core/internal/launcher"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/privesc"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/utils"
 	"github.com/sblinch/kdl-go"
@@ -1948,6 +1951,7 @@ vt = 1
 	}
 
 	commandValue := buildGreetdCommand(greeterCmd, compositor, shellDir, IsVoidLinux())
+	commandValue = carryCompositorConfig(extractDefaultSessionCommand(configContent), commandValue, compositor)
 
 	commandLine := fmt.Sprintf(`command = "%s"`, commandValue)
 	newConfig := upsertDefaultSession(configContent, greeterUser, commandLine)
@@ -2069,6 +2073,55 @@ func voidLogindGreeterCommand(command string) string {
 		return command
 	}
 	return "env LIBSEAT_BACKEND=logind DMS_VOID=1 " + command
+}
+
+func carryCompositorConfig(oldCommand, newCommand, compositor string) string {
+	if CompositorFromCommand(oldCommand) != strings.ToLower(compositor) {
+		return newCommand
+	}
+	path := CompositorConfigFromCommand(oldCommand)
+	if path == "" {
+		return newCommand
+	}
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		return newCommand
+	}
+	return fmt.Sprintf("%s -C %s", newCommand, path)
+}
+
+func CompositorFromCommand(command string) string {
+	fields := strings.Fields(strings.ToLower(command))
+	for i, field := range fields {
+		name, inline := strings.CutPrefix(field, "--command=")
+		switch {
+		case inline:
+		case field == "--command" && i+1 < len(fields):
+			name = fields[i+1]
+		default:
+			continue
+		}
+		if launcher.IsSupportedCompositor(name) {
+			return name
+		}
+	}
+	return ""
+}
+
+// Last occurrence wins, as pflag resolves repeated flags.
+func CompositorConfigFromCommand(command string) string {
+	tokens := strings.Fields(command)
+	path := ""
+	for i := 0; i < len(tokens); i++ {
+		token := strings.Trim(tokens[i], "\"")
+		switch {
+		case (token == "-C" || token == "--config") && i+1 < len(tokens):
+			path = strings.Trim(tokens[i+1], "\"")
+			i++
+		case strings.HasPrefix(token, "--config="):
+			path = strings.Trim(strings.TrimPrefix(token, "--config="), "\"")
+		}
+	}
+	return path
 }
 
 func stripConfigFlag(command string) string {

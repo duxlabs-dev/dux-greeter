@@ -303,6 +303,78 @@ func TestBuildGreetdCommand(t *testing.T) {
 	}
 }
 
+func TestCarryCompositorConfig(t *testing.T) {
+	t.Parallel()
+
+	niriConfig := filepath.Join(t.TempDir(), "config.kdl")
+	writeTestFile(t, niriConfig, "input {}\n")
+	missingConfig := filepath.Join(t.TempDir(), "missing.kdl")
+	const newNiri = "/usr/bin/dms-greeter --command niri --cache-dir /var/cache/dms-greeter"
+
+	tests := []struct {
+		name       string
+		oldCommand string
+		newCommand string
+		compositor string
+		want       string
+	}{
+		{
+			name:       "keeps config when compositor is unchanged",
+			oldCommand: "/usr/bin/dms-greeter --command niri --cache-dir /var/cache/dms-greeter -C " + niriConfig,
+			newCommand: newNiri,
+			compositor: "niri",
+			want:       newNiri + " -C " + niriConfig,
+		},
+		{
+			name:       "keeps --config= form",
+			oldCommand: "env LIBSEAT_BACKEND=logind /usr/bin/dms-greeter --command=niri --config=" + niriConfig,
+			newCommand: newNiri,
+			compositor: "Niri",
+			want:       newNiri + " -C " + niriConfig,
+		},
+		{
+			name:       "drops config on compositor switch",
+			oldCommand: "/usr/bin/dms-greeter --command niri -C " + niriConfig,
+			newCommand: "/usr/bin/dms-greeter --command hyprland --cache-dir /var/cache/dms-greeter",
+			compositor: "Hyprland",
+			want:       "/usr/bin/dms-greeter --command hyprland --cache-dir /var/cache/dms-greeter",
+		},
+		{
+			name:       "drops config whose file is gone",
+			oldCommand: "/usr/bin/dms-greeter --command niri -C " + missingConfig,
+			newCommand: newNiri,
+			compositor: "niri",
+			want:       newNiri,
+		},
+		{
+			name:       "no previous config",
+			oldCommand: "/usr/bin/dms-greeter --command niri",
+			newCommand: newNiri,
+			compositor: "niri",
+			want:       newNiri,
+		},
+		{
+			name:       "no previous command",
+			newCommand: newNiri,
+			compositor: "niri",
+			want:       newNiri,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := carryCompositorConfig(tt.oldCommand, tt.newCommand, tt.compositor)
+			if got != tt.want {
+				t.Fatalf("carryCompositorConfig() = %q, want %q", got, tt.want)
+			}
+			if stripped := stripConfigFlag(got); stripped != tt.newCommand {
+				t.Fatalf("stripConfigFlag(%q) = %q, want %q", got, stripped, tt.newCommand)
+			}
+		})
+	}
+}
+
 func TestVoidLogindGreeterCommand(t *testing.T) {
 	t.Parallel()
 
