@@ -64,6 +64,9 @@ Singleton {
     property real radiusStrength: Spec.SPEC.radiusStrength.def
     property string radiusMode: Spec.SPEC.radiusMode.def
     property real fixedRadius: Spec.SPEC.fixedRadius.def
+    property bool focusRingEnabled: Spec.SPEC.focusRingEnabled.def
+    property real focusRingWidth: Spec.SPEC.focusRingWidth.def
+    property string focusRingColor: Spec.SPEC.focusRingColor.def
     property int motionDuration: Spec.SPEC.motionDuration.def
     property bool enableRippleEffects: Spec.SPEC.enableRippleEffects.def
     property bool popoutElevationEnabled: Spec.SPEC.popoutElevationEnabled.def

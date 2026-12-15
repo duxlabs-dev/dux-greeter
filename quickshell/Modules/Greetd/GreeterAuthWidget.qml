@@ -346,6 +346,7 @@ Item {
 
                 property bool showPassword: false
                 property real errorOffset: 0
+                readonly property bool focusRingShown: inputField.inputFocused && Theme.focusRingWidth > 0
 
                 transform: Translate {
                     x: Math.max(-LockMetrics.shakeDistance, Math.min(LockMetrics.shakeDistance, passwordBox.errorOffset))
@@ -371,9 +372,9 @@ Item {
                 border.width: {
                     if (!root.contained)
                         return 0;
-                    return inputField.inputFocused ? Math.max(Theme.outlineWidth, Theme.focusRingWidth) : Theme.layerOutlineWidth;
+                    return focusRingShown ? Math.max(Theme.outlineWidth, Theme.focusRingWidth) : Theme.layerOutlineWidth;
                 }
-                border.color: inputField.inputFocused ? Theme.focusRingColor : Theme.outlineMedium
+                border.color: focusRingShown ? Theme.focusRingColor : Theme.outlineMedium
 
                 Behavior on opacity {
                     NumberAnimation {

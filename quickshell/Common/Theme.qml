@@ -575,8 +575,19 @@ Singleton {
     readonly property real outlineWidth: 1
     readonly property real outlineWidthFocused: 2
     readonly property real dividerWidth: 1
-    readonly property real focusRingWidth: 1.5
-    readonly property color focusRingColor: primary
+    readonly property real focusRingWidth: SettingsData.focusRingEnabled ? SettingsData.focusRingWidth : 0
+    readonly property color focusRingColor: {
+        switch (SettingsData.focusRingColor) {
+        case "secondary":
+            return secondary;
+        case "outline":
+            return outline;
+        case "surfaceText":
+            return surfaceText;
+        default:
+            return primary;
+        }
+    }
     readonly property real stateLayerHover: 0.08
     readonly property real stateLayerPressed: 0.1
     readonly property real stateLayerDrag: 0.16
