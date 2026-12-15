@@ -20,6 +20,8 @@ var niriOverrideFiles = []string{
 
 var hyprlandLuaPattern = regexp.MustCompile(`(^|[^[:alnum:]_])hl\.`)
 
+var HyprlandOutputsPath = "/etc/greetd/hypr/outputs.lua"
+
 const hyprlandBaseConfig = `hl.env("DMS_RUN_GREETER", "1")
 
 hl.config({
@@ -148,8 +150,9 @@ func buildHyprlandPlan(configPath, qsCmd string) (launchPlan, error) {
 
 func hyprlandLuaConfig(configPath, qsCmd string) (string, error) {
 	launch := fmt.Sprintf("\nhl.on(\"hyprland.start\", function()\n\thl.exec_cmd(%s)\nend)\n", luaLongString(fmt.Sprintf(`sh -c "%s; hyprctl dispatch 'hl.dsp.exit()'"`, qsCmd)))
+	outputs := hyprlandSyncedOutputs()
 	if configPath == "" {
-		return hyprlandBaseConfig + launch, nil
+		return hyprlandBaseConfig + outputs + launch, nil
 	}
 
 	content, err := os.ReadFile(configPath)
@@ -158,10 +161,18 @@ func hyprlandLuaConfig(configPath, qsCmd string) (string, error) {
 	}
 	if !IsHyprlandLuaConfig(configPath, content) {
 		log.Warnf("Hyprland 0.57 only reads Lua config; ignoring %s and using the built-in config", configPath)
-		return hyprlandBaseConfig + launch, nil
+		return hyprlandBaseConfig + outputs + launch, nil
 	}
 	// A top-level `return` in the user's file would make the appended handler a syntax error.
-	return "do\n" + string(content) + "\nend\n" + launch, nil
+	return outputs + "do\n" + string(content) + "\nend\n" + launch, nil
+}
+
+// Required ahead of a -C config so its own monitor rules win.
+func hyprlandSyncedOutputs() string {
+	if _, err := os.Stat(HyprlandOutputsPath); err != nil {
+		return ""
+	}
+	return fmt.Sprintf("\npcall(require, %s)\n", luaLongString(strings.TrimSuffix(HyprlandOutputsPath, ".lua")))
 }
 
 func luaLongString(s string) string {

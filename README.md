@@ -225,9 +225,10 @@ dms-greeter --command niri --remember-last-user false --remember-last-session fa
 
 ### Compositor
 
-Only niri has a generated greeter config path managed by `dms-greeter sync`:
+niri and Hyprland have greeter config managed by `dms-greeter sync`:
 
 - niri: `dms-greeter sync` writes the generated greeter config to `/etc/greetd/niri/config.kdl`. Add local manual tweaks in `/etc/greetd/niri_overrides.kdl`.
+- Hyprland: `dms-greeter sync` copies DMS's `~/.config/hypr/dms/outputs.lua` to `/etc/greetd/hypr/outputs.lua`. The greeter loads it before any `-C` config so your custom monitor rules take precedence.
 - Aqueous: the launcher starts `aqueous` directly with XWayland disabled and stops it when Quickshell exits. `-C` selects a greeter TOML file used for WM, layout, input, rules, and outputs. Keep desktop autostarts and application shortcuts out of this file; the default disables application, screenshot, lock, and overview shortcuts.
 - labwc: the launcher starts `labwc` with its own config directory, so `~/.config/labwc` and `/etc/xdg/labwc` (including `autostart`) are not read, and labwc's built-in key and mouse bindings are off. To customize the greeter, create `/etc/greetd/labwc` with your own `rc.xml`, `environment`, or `autostart`. `-C` selects only the `rc.xml`.
 - Other compositors use a launcher-generated config by default. For a custom compositor config, add `-C /path/to/config` to the `dms-greeter` command in `/etc/greetd/config.toml`.

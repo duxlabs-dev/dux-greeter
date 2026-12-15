@@ -1538,12 +1538,15 @@ func SyncDMSConfigs(compositor string, logFunc func(string), sudoPassword string
 		logFunc(fmt.Sprintf("⚠ Warning: Failed to sync keyboard layout and locale: %v", err))
 	}
 
-	if strings.ToLower(compositor) != "niri" {
-		return nil
-	}
-
-	if err := syncNiriGreeterConfig(logFunc, sudoPassword); err != nil {
-		logFunc(fmt.Sprintf("⚠ Warning: Failed to sync niri greeter config: %v", err))
+	switch strings.ToLower(compositor) {
+	case "niri":
+		if err := syncNiriGreeterConfig(logFunc, sudoPassword); err != nil {
+			logFunc(fmt.Sprintf("⚠ Warning: Failed to sync niri greeter config: %v", err))
+		}
+	case "hyprland":
+		if err := syncHyprlandGreeterMonitors(logFunc, sudoPassword, privesc.Run); err != nil {
+			logFunc(fmt.Sprintf("⚠ Warning: Failed to sync Hyprland greeter monitors: %v", err))
+		}
 	}
 
 	return nil

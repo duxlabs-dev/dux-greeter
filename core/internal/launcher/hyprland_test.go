@@ -32,6 +32,7 @@ func TestHyprlandPlanAlwaysLaunchesLua(t *testing.T) {
 			dir := t.TempDir()
 			t.Setenv("TMPDIR", dir)
 			t.Setenv("PATH", dir)
+			setSyncedOutputsPath(t, filepath.Join(dir, "missing.lua"))
 			if err := os.WriteFile(filepath.Join(dir, "Hyprland"), []byte("#!/bin/sh\n"), 0o700); err != nil {
 				t.Fatal(err)
 			}
@@ -74,4 +75,77 @@ func TestHyprlandPlanAlwaysLaunchesLua(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHyprlandPlanRequiresSyncedOutputs(t *testing.T) {
+	const userLua = "hl.monitor({ output = \"DP-1\", scale = 2 })\n"
+
+	tests := []struct {
+		name     string
+		synced   bool
+		adminLua bool
+		want     func(require string) string
+	}{
+		{name: "built-in config requires synced outputs", synced: true, want: func(require string) string { return hyprlandBaseConfig + require }},
+		{name: "-C config loads after synced outputs", synced: true, adminLua: true, want: func(require string) string { return require + "do\n" + userLua + "\nend\n" }},
+		{name: "built-in config without synced outputs", want: func(string) string { return hyprlandBaseConfig + "\nhl.on(" }},
+		{name: "-C config without synced outputs", adminLua: true, want: func(string) string { return "do\n" + userLua + "\nend\n" }},
+	}
+	luac, _ := exec.LookPath("luac")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv("TMPDIR", dir)
+			t.Setenv("PATH", dir)
+			if err := os.WriteFile(filepath.Join(dir, "Hyprland"), []byte("#!/bin/sh\n"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			outputs := filepath.Join(dir, "hypr", "outputs.lua")
+			setSyncedOutputsPath(t, outputs)
+			if tt.synced {
+				if err := os.MkdirAll(filepath.Dir(outputs), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(outputs, []byte(userLua), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			configPath := ""
+			if tt.adminLua {
+				configPath = filepath.Join(dir, "greeter.lua")
+				if err := os.WriteFile(configPath, []byte(userLua), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			plan, err := buildPlan("hyprland", configPath, "qs")
+			if err != nil {
+				t.Fatal(err)
+			}
+			generated := plan.argv[len(plan.argv)-1]
+			got, err := os.ReadFile(generated)
+			if err != nil {
+				t.Fatal(err)
+			}
+			require := "\npcall(require, [[" + strings.TrimSuffix(outputs, ".lua") + "]])\n"
+			if !strings.HasPrefix(string(got), tt.want(require)) {
+				t.Fatalf("generated config does not start with %q:\n%s", tt.want(require), got)
+			}
+			if !tt.synced && strings.Contains(string(got), "require") {
+				t.Fatalf("generated config requires outputs that were never synced:\n%s", got)
+			}
+			if luac != "" {
+				if out, err := exec.Command(luac, "-p", generated).CombinedOutput(); err != nil {
+					t.Fatalf("generated config is not valid Lua: %s", out)
+				}
+			}
+		})
+	}
+}
+
+func setSyncedOutputsPath(t *testing.T, path string) {
+	t.Helper()
+	previous := HyprlandOutputsPath
+	HyprlandOutputsPath = path
+	t.Cleanup(func() { HyprlandOutputsPath = previous })
 }
