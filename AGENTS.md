@@ -14,7 +14,7 @@ Go module at `core/`, one binary `cmd/dms-greeter`. It is a cobra CLI and a gree
 
 - `cmd/dms-greeter/` - the bare `dms-greeter --command <compositor>` is what greetd runs. Subcommands: `install` (interactive greetd setup), `enable`, `sync` (with `--profile` and `--local`), `status`, `uninstall`, `version`, and the hidden `launch-session`. Also the systemd service and immutable-distro handling.
 - `internal/launcher/` - starts the compositor with a generated config, cursor, and logging, then runs `dms-greeter qs` inside it.
-- `internal/qtbaseembed/` - libdux-qt-base.so embedded with `QTBASE=1` (withqtbase tag). By default `dms-greeter qs` dlopens an installed libdux-qt-base.so.0, next to `dms-greeter` or in the system library dirs, and the launcher refuses to start the compositor without one.
+- `internal/qtruntimeembed/` - libdux-qt-runtime.so embedded with `QTRUNTIME=1` (withqtruntime tag). By default `dms-greeter qs` dlopens an installed libdux-qt-runtime.so.0, next to `dms-greeter` or in the system library dirs, and the launcher refuses to start the compositor without one.
 - `internal/greeter/` - installer, session launcher, per-user cache sync and access checks (the `greeter` group and `/var/cache/dms-greeter/users/<user>/`).
 - `internal/pam/` - manages `/etc/pam.d/greetd` for fingerprint (`pam_fprintd`) and U2F (`pam_u2f`), seeding it from `/usr/lib/pam.d/greetd` when greetd only ships the vendor file. Respects existing custom PAM config.
 - `internal/shellembed/` - `go:embed` of the quickshell tree, only with the `withshell` build tag. `make build` copies `quickshell/` into `internal/shellembed/dist` first (gitignored).
@@ -44,7 +44,7 @@ The Quickshell UI. `shell.qml` is the entry and only loads `GreeterSurface`.
 ## Build and run
 
 ```
-make build      # release binary, UI embedded (needs the submodule); embeds dux-qt-base too when none is installed
+make build      # release binary, UI embedded (needs the submodule); embeds dux-qt-runtime too when none is installed
 make dev        # fast go build, no embedded UI
 make test       # go test ./... under core
 ```
