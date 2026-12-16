@@ -2,7 +2,7 @@
   {
     "term": "Authenticating...",
     "context": "Authenticating...",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:605",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:606",
     "comment": ""
   },
   {
@@ -62,43 +62,43 @@
   {
     "term": "Back to user list",
     "context": "Back to user list",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:786",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:787",
     "comment": "greeter link to return from manual username entry to user picker"
   },
   {
     "term": "Face recognition",
     "context": "Face recognition",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:675",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:676",
     "comment": ""
   },
   {
     "term": "Fingerprint",
     "context": "Fingerprint",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:675",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:676",
     "comment": ""
   },
   {
     "term": "Hide password",
     "context": "Hide password",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:659",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:660",
     "comment": ""
   },
   {
     "term": "Keyboard",
     "context": "Keyboard",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:690",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:691",
     "comment": ""
   },
   {
     "term": "Logging in...",
     "context": "Logging in...",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:603",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:604",
     "comment": ""
   },
   {
     "term": "Login",
     "context": "Login",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:727",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:728",
     "comment": ""
   },
   {
@@ -110,7 +110,7 @@
   {
     "term": "Password...",
     "context": "Password...",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:609",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:610",
     "comment": ""
   },
   {
@@ -122,7 +122,7 @@
   {
     "term": "Security key",
     "context": "Security key",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:675",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:676",
     "comment": ""
   },
   {
@@ -134,7 +134,7 @@
   {
     "term": "Show password",
     "context": "Show password",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:659",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:660",
     "comment": ""
   },
   {
@@ -146,7 +146,7 @@
   {
     "term": "Username...",
     "context": "Username...",
-    "reference": "Modules/Greetd/GreeterAuthWidget.qml:613",
+    "reference": "Modules/Greetd/GreeterAuthWidget.qml:614",
     "comment": ""
   }
 ]
