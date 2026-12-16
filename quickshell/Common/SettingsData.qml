@@ -77,6 +77,8 @@ Singleton {
     property string blurBorderCustomColor: Spec.SPEC.blurBorderCustomColor.def
     property real blurBorderOpacity: Spec.SPEC.blurBorderOpacity.def
 
+    property string regionDateFormat: Spec.SPEC.regionDateFormat.def
+    readonly property string effectiveRegionDateFormat: regionDateFormat || Spec.DEFAULT_DATE_FORMAT
     property string lockDateFormat: Spec.SPEC.lockDateFormat.def
     property bool lockScreenShowPowerActions: Spec.SPEC.lockScreenShowPowerActions.def
     property bool lockScreenShowProfileImage: Spec.SPEC.lockScreenShowProfileImage.def
@@ -182,6 +184,14 @@ Singleton {
         // DMS versions before the greeter list only synced the lock widgets.
         if (!("greeterWidgetInstances" in settings) && Array.isArray(settings.lockScreenWidgetInstances))
             root.greeterWidgetInstances = Spec.greeterWidgetsFromLock(settings.lockScreenWidgetInstances, []);
+        // Before settings version 52 the global format overrode every date widget's own.
+        if (lockDateFormat && (settings.configVersion ?? 0) < 52)
+            root.greeterWidgetInstances = greeterWidgetInstances.map(inst => inst?.widgetType !== "lockDate" ? inst : Object.assign({}, inst, {
+                    config: Object.assign({}, inst.config, {
+                        format: "custom",
+                        customFormat: lockDateFormat
+                    })
+                }));
         if (typeof Theme !== "undefined")
             Theme.applyGreeterTheme(currentThemeName);
         loaded = true;
