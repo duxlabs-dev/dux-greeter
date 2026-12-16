@@ -91,19 +91,23 @@ in
       "dms-greeter"
       "quickshell"
       "package"
-    ] "The Quickshell runtime is embedded in dms-greeter as dux-qt-base; set programs.dms-greeter.duxQtBase.package instead.")
+    ] "The Quickshell runtime is embedded in dms-greeter as dux-qt-runtime; set programs.dms-greeter.duxQtRuntime.package instead.")
+    (lib.mkRenamedOptionModule
+      [ "programs" "dms-greeter" "duxQtBase" "package" ]
+      [ "programs" "dms-greeter" "duxQtRuntime" "package" ]
+    )
   ];
 
   options.programs.dms-greeter = {
     enable = lib.mkEnableOption "DMS Greeter";
     package = lib.mkOption {
       type = types.package;
-      default = greeterPkgs.dms-greeter.override { duxQtBase = cfg.duxQtBase.package; };
-      defaultText = lib.literalExpression "greeterPkgs.dms-greeter.override { duxQtBase = config.programs.dms-greeter.duxQtBase.package; }";
-      description = "The dms-greeter package to use (defaults to be built from source against duxQtBase.package).";
+      default = greeterPkgs.dms-greeter.override { duxQtRuntime = cfg.duxQtRuntime.package; };
+      defaultText = lib.literalExpression "greeterPkgs.dms-greeter.override { duxQtRuntime = config.programs.dms-greeter.duxQtRuntime.package; }";
+      description = "The dms-greeter package to use (defaults to be built from source against duxQtRuntime.package).";
     };
-    duxQtBase.package = lib.mkPackageOption greeterPkgs "dux-qt-base" {
-      extraDescription = "The Quickshell runtime library embedded in the dms-greeter package (defaults to the pinned dux-qt-base flake input, built against this system's nixpkgs).";
+    duxQtRuntime.package = lib.mkPackageOption greeterPkgs "dux-qt-runtime" {
+      extraDescription = "The Quickshell runtime library embedded in the dms-greeter package (defaults to the pinned dux-qt-runtime flake input, built against this system's nixpkgs).";
     };
     compositor.name = lib.mkOption {
       type = types.enum [

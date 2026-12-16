@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-go/qtruntime"
 )
 
 const DefaultCacheDir = "/var/cache/dms-greeter"
@@ -24,7 +24,7 @@ type Options struct {
 	RememberLastSession string
 	RememberLastUser    string
 	Debug               bool
-	QtBase              qtbase.Locator
+	QtRuntime           qtruntime.Locator
 }
 
 func NormalizeBool(flagName, value string) (string, error) {
@@ -172,19 +172,19 @@ func exportRememberFlag(value, rememberVar, saveVar string) error {
 
 // Checked before the compositor starts: without a runtime it would come up with no UI.
 func uiCommand(opts Options) (string, error) {
-	if _, err := qtbase.Locate(opts.QtBase); err != nil {
+	if _, err := qtruntime.Locate(opts.QtRuntime); err != nil {
 		return "", err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if output, err := qtbase.Command(ctx, "--version").CombinedOutput(); err != nil {
+	if output, err := qtruntime.Command(ctx, "--version").CombinedOutput(); err != nil {
 		return "", fmt.Errorf("runtime unavailable: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 	exe, err := os.Executable()
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("%s %s -p %s", exe, qtbase.Subcommand, opts.ShellDir), nil
+	return fmt.Sprintf("%s %s -p %s", exe, qtruntime.Subcommand, opts.ShellDir), nil
 }
 
 func setEnvDefault(key, value string) {
