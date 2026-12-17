@@ -83,9 +83,9 @@ Pre-commit runs gofmt, go vet, go test, go mod tidy, and the no-console-in-QML c
 
 ## Commit Messages
 
-Commit messages start with the part of the system they touched, followed by a short lowercase explanation of the work:
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), with the part of the system they touched as the scope, followed by a short lowercase explanation of the work:
 
-greeter: let the on-screen keyboard type into the password field
-sync: link per-user slots to live DMS state instead of copying
+feat(greeter): let the on-screen keyboard type into the password field
+fix(sync): link per-user slots to live DMS state instead of copying
 
 The title should be concise. Description should explain the work in more detail (only if required) while still being concise. Use simple language, do not try to sound smart.
