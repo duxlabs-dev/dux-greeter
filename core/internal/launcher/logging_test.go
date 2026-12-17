@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -92,6 +93,7 @@ func TestExecCompositorRedirectsOutputAndKeepsExitCode(t *testing.T) {
 
 	helper := exec.Command(os.Args[0], "-test.run=^TestExecCompositorRedirectsOutputAndKeepsExitCode$")
 	helper.Env = append(os.Environ(), "DMS_GREETER_EXEC_HELPER=1", "DMS_GREETER_EXEC_CACHE="+cacheDir, "PATH="+dir)
+	helper.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	output, err := helper.CombinedOutput()
 	var exitErr *exec.ExitError
 	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 3 {
