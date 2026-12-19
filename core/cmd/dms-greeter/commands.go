@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/duxlabs-dev/dux-greeter/core/internal/launcher"
-	"github.com/duxlabs-dev/dux-greeter/core/internal/qtbaseembed"
+	"github.com/duxlabs-dev/dux-greeter/core/internal/qtruntimeembed"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/shellembed"
 	"github.com/spf13/cobra"
 )
@@ -74,7 +74,7 @@ func runGreeter(cmd *cobra.Command, _ []string) error {
 		RememberLastSession: rememberSession,
 		RememberLastUser:    rememberUser,
 		Debug:               launchFlags.debug,
-		QtBase:              qtbaseembed.Extract,
+		QtRuntime:           qtruntimeembed.Extract,
 	})
 }
 
