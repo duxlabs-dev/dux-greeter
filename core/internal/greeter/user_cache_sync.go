@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 
 	"github.com/duxlabs-dev/dux-greeter/core/internal/privesc"
 	"github.com/duxlabs-dev/dux-greeter/core/internal/utils"
@@ -251,8 +252,15 @@ func syncUserGreeterCacheSlot(homeDir, cacheDir, username string, logFunc func(s
 	}
 
 	accessPaths := append(sessionWallpaperPaths(sessionMap), settingsFilePaths(settingsMap)...)
-	if err := grantGreeterReadAccess(homeDir, accessPaths, logFunc); err != nil {
-		logFunc(fmt.Sprintf("⚠ Live greeter sync unavailable for %s (%v); writing a snapshot instead", username, err))
+	fallbackReason := ""
+	if extPath, isExternal := hasExternalMountPath(homeDir, cacheDir, accessPaths); isExternal {
+		fallbackReason = fmt.Sprintf("wallpaper %s is on a different mount than %s and %s", extPath, homeDir, cacheDir)
+	} else if err := grantGreeterReadAccess(homeDir, accessPaths, logFunc); err != nil {
+		fallbackReason = err.Error()
+	}
+
+	if fallbackReason != "" {
+		logFunc(fmt.Sprintf("⚠ Live greeter sync unavailable for %s (%s); writing a snapshot instead", username, fallbackReason))
 		if err := writeUserSlotSnapshot(homeDir, userDir, sources, settingsMap, sessionMap, opts); err != nil {
 			return err
 		}
@@ -265,6 +273,42 @@ func syncUserGreeterCacheSlot(homeDir, cacheDir, username string, logFunc func(s
 	}
 	logFunc(fmt.Sprintf("✓ Linked per-user greeter cache for %s to live DMS state", username))
 	return nil
+}
+
+func pathDeviceID(path string) (uint64, bool) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0, false
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, false
+	}
+	return uint64(stat.Dev), true
+}
+
+func hasExternalMountPath(homeDir, cacheDir string, paths []string) (string, bool) {
+	homeDev, hasHomeDev := pathDeviceID(homeDir)
+	cacheDev, hasCacheDev := pathDeviceID(cacheDir)
+	if !hasHomeDev && !hasCacheDev {
+		return "", false
+	}
+	for _, raw := range paths {
+		trimmed := strings.TrimSpace(raw)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		resolved := expandHomePath(homeDir, trimmed)
+		dev, ok := pathDeviceID(resolved)
+		if !ok {
+			continue
+		}
+		if (hasHomeDev && dev == homeDev) || (hasCacheDev && dev == cacheDev) {
+			continue
+		}
+		return resolved, true
+	}
+	return "", false
 }
 
 type userSlotSources struct {
@@ -355,6 +399,9 @@ func removeUserSlotSnapshotArtifacts(userDir string, opts userSlotSyncOpts) erro
 	}
 	entries, err := os.ReadDir(userDir)
 	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
 		return fmt.Errorf("failed to list user cache slot %s: %w", userDir, err)
 	}
 	for _, entry := range entries {
@@ -369,6 +416,9 @@ func removeUserSlotSnapshotArtifacts(userDir string, opts userSlotSyncOpts) erro
 }
 
 func writeUserSlotSnapshot(homeDir, userDir string, sources userSlotSources, settingsMap, sessionMap map[string]any, opts userSlotSyncOpts) error {
+	if err := removeUserSlotSnapshotArtifacts(userDir, opts); err != nil {
+		return err
+	}
 	opts.videoFrames = sources.videoFrames
 	if customTheme, ok := settingsMap["customThemeFile"].(string); ok && strings.TrimSpace(customTheme) != "" {
 		resolvedTheme := customTheme
