@@ -288,9 +288,10 @@ func pathDeviceID(path string) (uint64, bool) {
 }
 
 func hasExternalMountPath(homeDir, cacheDir string, paths []string) (string, bool) {
+	rootDev, hasRootDev := pathDeviceID("/")
 	homeDev, hasHomeDev := pathDeviceID(homeDir)
 	cacheDev, hasCacheDev := pathDeviceID(cacheDir)
-	if !hasHomeDev && !hasCacheDev {
+	if !hasRootDev && !hasHomeDev && !hasCacheDev {
 		return "", false
 	}
 	for _, raw := range paths {
@@ -303,7 +304,7 @@ func hasExternalMountPath(homeDir, cacheDir string, paths []string) (string, boo
 		if !ok {
 			continue
 		}
-		if (hasHomeDev && dev == homeDev) || (hasCacheDev && dev == cacheDev) {
+		if (hasRootDev && dev == rootDev) || (hasHomeDev && dev == homeDev) || (hasCacheDev && dev == cacheDev) {
 			continue
 		}
 		return resolved, true
