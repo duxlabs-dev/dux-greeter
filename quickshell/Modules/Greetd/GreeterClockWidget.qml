@@ -19,7 +19,7 @@ DCommon.DClockWidget {
     locale: I18n.locale()
     use24HourClock: SettingsData.use24HourClock
     padHours12Hour: SettingsData.padHours12Hour
-    dateFormat: SettingsData.lockDateFormat || SettingsData.effectiveRegionDateFormat
+    dateFormat: cfg.dateFormat || SettingsData.effectiveRegionDateFormat
     fallbackFontFamily: SettingsData.lockScreenFontFamily
     accentColor: lockHost ? lockHost.contentColor(colorMode, customColor) : themeAccent
 
