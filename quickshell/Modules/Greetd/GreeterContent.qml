@@ -171,7 +171,6 @@ Item {
             return;
         weatherInitialized = true;
         WeatherService.addRef();
-        WeatherService.forceRefresh();
     }
 
     function stripPamComment(line) {

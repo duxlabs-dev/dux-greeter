@@ -56,8 +56,9 @@ Singleton {
             root[key] = value !== undefined ? value : SpecUtil.cloneDef(spec.def);
         }
         const version = session.configVersion ?? 0;
-        weatherFollowsRegion = version >= 9 && !weatherLocationOverride;
-        if (version < 9 && !weatherLocation) {
+        const legacy = version < 9 && !Spec.keepsSeededLocation(session);
+        weatherFollowsRegion = !legacy && !weatherLocationOverride;
+        if (legacy && !weatherLocation) {
             // Older sessions store "lat,lon" and leave out New York, which was the default then.
             const coordinates = session.weatherCoordinates ?? (version > 0 ? "40.7128,-74.0060" : "");
             const [latitude, longitude] = coordinates.split(",").map(parseFloat);
