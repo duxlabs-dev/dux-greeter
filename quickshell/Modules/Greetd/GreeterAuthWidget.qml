@@ -806,7 +806,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         text: root.host?.authDisplayMessage ?? ""
-        color: GreeterState.authFeedbackMessage !== "" ? Theme.error : Theme.lockScreenContentColor
+        color: (root.host?.authDisplayMessageIsError ?? (GreeterState.authFeedbackMessage !== "")) ? Theme.error : Theme.lockScreenContentColor
         font.pixelSize: Theme.fontSizeSmall
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

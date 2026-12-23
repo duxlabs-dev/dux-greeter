@@ -91,6 +91,13 @@
     "comment": ""
   },
   {
+    "term": "Fingerprint not recognized (%1/%2). Please try again or use password.",
+    "translation": "",
+    "context": "lock screen message, %1 is attempts used, %2 is max attempts",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Hide password",
     "translation": "",
     "context": "",
@@ -113,6 +120,13 @@
   },
   {
     "term": "Login",
+    "translation": "",
+    "context": "",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Maximum fingerprint attempts reached. Please use password.",
     "translation": "",
     "context": "",
     "reference": "",
