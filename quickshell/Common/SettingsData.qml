@@ -171,6 +171,7 @@ Singleton {
         if (settings.radiusStrength === undefined && settings.cornerRadius !== undefined)
             settings.radiusStrength = Shape.strengthFromRadius(settings.cornerRadius * Shape.corners.m / Shape.corners.l);
         Spec.adoptTemperatureUnit(settings);
+        Spec.adoptLockDateFormat(settings);
         for (const key in Spec.SPEC) {
             if (!root.hasOwnProperty(key))
                 continue;
