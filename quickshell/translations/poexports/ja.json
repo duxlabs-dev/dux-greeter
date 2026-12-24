@@ -1,77 +1,77 @@
 {
   "Authenticating...": {
-    "Authenticating...": ""
+    "Authenticating...": "認証中…"
   },
   "Authentication error - try again": {
-    "Authentication error - try again": "認証エラー - もう一度試してください"
+    "Authentication error - try again": "認証エラー。再試行してください"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "認証に失敗しました（%2 回中 %1 回目）"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "認証に失敗しました。ロックされる場合があります"
   },
   "Authentication failed - try again": {
-    "Authentication failed - try again": ""
+    "Authentication failed - try again": "認証に失敗しました。再試行してください"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "自動ログイン"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "顔認証を待っています"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "指紋認証を待っています"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "指紋認証またはセキュリティキー認証を待っています"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "セキュリティキー認証を待っています"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "ユーザー一覧に戻る"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "顔認識"
   },
   "Fingerprint": {
-    "Fingerprint": ""
+    "Fingerprint": "指紋"
   },
   "Hide password": {
-    "Hide password": ""
+    "Hide password": "パスワードを非表示"
   },
   "Keyboard": {
-    "Keyboard": ""
+    "Keyboard": "キーボード"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "ログイン中…"
   },
   "Login": {
     "Login": "ログイン"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "一覧にない場合"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "パスワード…"
   },
   "Power Options": {
-    "Power Options": ""
+    "Power Options": "電源オプション"
   },
   "Security key": {
-    "Security key": ""
+    "Security key": "セキュリティキー"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "ユーザーを選択…"
   },
   "Show password": {
-    "Show password": ""
+    "Show password": "パスワードを表示"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "認証の失敗回数が多すぎます。アカウントがロックされる場合があります"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "ユーザー名…"
   }
 }

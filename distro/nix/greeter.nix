@@ -182,6 +182,10 @@ in
         };
       };
     };
+    environment.pathsToLink = [
+      "/share/wayland-sessions"
+      "/share/xsessions"
+    ];
     fonts.packages = with pkgs; [
       fira-code
       inter

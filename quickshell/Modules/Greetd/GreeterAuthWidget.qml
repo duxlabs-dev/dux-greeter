@@ -519,6 +519,7 @@ Item {
                             return root.failed ? Theme.error : root.accentColor;
                         return root.contained ? Theme.surfaceText : root.plainColor;
                     }
+                    font.family: masked ? DC.Fonts.sans : Theme.fontFamily
                     font.pixelSize: masked ? (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge) : Theme.fontSizeMedium
                     font.letterSpacing: dotted ? Theme.spacingXS : 0
                     keyNavigationTab: tabStartsExternalAuth ? null : (virtualKeyboardButton.visible ? virtualKeyboardButton : (root.host?.sessionDropdownItem ?? inputField))

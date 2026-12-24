@@ -41,6 +41,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_unit("greetd.service")
 
+    machine.succeed("test -e /run/current-system/sw/share/wayland-sessions/niri.desktop")
     machine.succeed("systemctl is-enabled greetd.service")
     machine.succeed("systemctl is-active greetd.service")
 
