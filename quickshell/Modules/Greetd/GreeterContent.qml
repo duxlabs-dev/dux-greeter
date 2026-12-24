@@ -114,10 +114,13 @@ Item {
     property string externalAuthAutoStartedForUser: ""
     property bool fprintdProbeComplete: false
     property bool fprintdHasDevice: false
+    property int fprintFailureCount: 0
+    property bool fprintFeedbackVisible: false
     property bool autoLoginOnSuccess: false
     readonly property bool greeterPamStackHasFprint: greeterPamStackHasModule("pam_fprintd")
     // Falls back to PAM-only detection until the fprintd D-Bus probe completes.
     readonly property bool greeterPamHasFprint: greeterPamStackHasFprint && (!fprintdProbeComplete || fprintdHasDevice)
+    readonly property int greeterFprintMaxTries: Math.max(1, parsePamModuleOption(greeterPamModuleLine("pam_fprintd.so"), "max-tries", 3))
     readonly property bool greeterPamHasU2f: greeterPamStackHasModule("pam_u2f")
     readonly property bool greeterPamHasFaceAuth: greeterPamStackHasModule("pam_howdy") || greeterPamStackHasModule("pam_sentinel") || greeterPamStackHasModule("pam_face") || greeterPamStackHasModule("pam_gaze") || greeterPamStackHasModule("libbiopass_pam")
     readonly property bool greeterPamHasHowdy: greeterPamHasFaceAuth
@@ -135,7 +138,15 @@ Item {
             return I18n.tr("Awaiting face authentication");
         return I18n.tr("Awaiting security key authentication");
     }
-    readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
+    readonly property string fprintAttemptMessage: {
+        if (!fprintFeedbackVisible || fprintFailureCount <= 0 || !greeterPamHasFprint)
+            return "";
+        if (fprintFailureCount >= greeterFprintMaxTries)
+            return I18n.tr("Maximum fingerprint attempts reached. Please use password.");
+        return I18n.tr("Fingerprint not recognized (%1/%2). Please try again or use password.", "lock screen message, %1 is attempts used, %2 is max attempts").arg(fprintFailureCount).arg(greeterFprintMaxTries);
+    }
+    readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || fprintAttemptMessage || externalAuthStatusMessage
+    readonly property bool authDisplayMessageIsError: GreeterState.authFeedbackMessage !== "" || fprintAttemptMessage !== ""
     readonly property bool autoLoginAvailable: GreetdSettings.rememberLastUser && GreetdSettings.rememberLastSession
     readonly property bool multipleUsersAvailable: GreeterUsersService.loaded && GreeterUsersService.users.length > 1
     // Single-user systems get the picker too when auto-login is available, so the
@@ -186,18 +197,18 @@ Item {
         return trimmed;
     }
 
-    function pamModuleEnabled(pamText, moduleName) {
+    function pamModuleLine(pamText, moduleName) {
         if (!pamText || !moduleName)
-            return false;
+            return "";
         const lines = pamText.split(/\r?\n/);
         for (let i = 0; i < lines.length; i++) {
             const line = stripPamComment(lines[i]);
             if (!line)
                 continue;
             if (line.includes(moduleName))
-                return true;
+                return line;
         }
-        return false;
+        return "";
     }
 
     function pamTextIncludesFile(pamText, filename) {
@@ -214,16 +225,34 @@ Item {
         return false;
     }
 
-    function greeterPamStackHasModule(moduleName) {
-        if (pamModuleEnabled(greetdPamText, moduleName))
-            return true;
+    function greeterPamModuleLine(moduleName) {
+        const directLine = pamModuleLine(greetdPamText, moduleName);
+        if (directLine)
+            return directLine;
         const includedPamStacks = [["system-auth", systemAuthPamText], ["common-auth", commonAuthPamText], ["password-auth", passwordAuthPamText], ["system-login", systemLoginPamText], ["system-local-login", systemLocalLoginPamText], ["common-auth-pc", commonAuthPcPamText], ["login", loginPamText]];
         for (let i = 0; i < includedPamStacks.length; i++) {
             const stack = includedPamStacks[i];
-            if (pamTextIncludesFile(greetdPamText, stack[0]) && pamModuleEnabled(stack[1], moduleName))
-                return true;
+            if (!pamTextIncludesFile(greetdPamText, stack[0]))
+                continue;
+            const includedLine = pamModuleLine(stack[1], moduleName);
+            if (includedLine)
+                return includedLine;
         }
-        return false;
+        return "";
+    }
+
+    function greeterPamStackHasModule(moduleName) {
+        return greeterPamModuleLine(moduleName) !== "";
+    }
+
+    function parsePamModuleOption(line, option, fallback) {
+        if (!line)
+            return fallback;
+        const match = line.match(new RegExp("\\b" + option + "\\s*=\\s*(-?\\d+)\\b", "i"));
+        if (!match)
+            return fallback;
+        const parsed = parseInt(match[1], 10);
+        return isNaN(parsed) ? fallback : parsed;
     }
 
     function usesPamLockoutPolicy(pamText) {
@@ -582,6 +611,8 @@ Item {
         GreeterState.sessionManuallySelected = false;
         clearAuthFeedback();
         passwordFailureCount = 0;
+        resetFingerprintFeedback();
+        stopFprintStatusMonitor();
         externalAuthAutoStartedForUser = "";
         if (Greetd.state !== GreetdState.Inactive)
             Greetd.cancelSession();
@@ -611,6 +642,8 @@ Item {
         if (userChanged) {
             passwordFailureCount = 0;
             clearAuthFeedback();
+            resetFingerprintFeedback();
+            stopFprintStatusMonitor();
             externalAuthAutoStartedForUser = "";
         }
         root.pickerThemeUsername = user;
@@ -659,6 +692,10 @@ Item {
         GreeterState.pendingPasswordResponse = false;
         GreeterState.passwordSubmitRequested = submitPassword;
         GreeterState.awaitingExternalAuth = !submitPassword && !hasPasswordBuffer && root.greeterExternalAuthAvailable;
+        if (GreeterState.awaitingExternalAuth) {
+            root.resetFingerprintFeedback();
+            root.startFprintStatusMonitor();
+        }
         Greetd.createSession(GreeterState.username);
     }
 
@@ -678,6 +715,42 @@ Item {
 
         externalAuthAutoStartedForUser = GreeterState.username;
         startAuthSession(false);
+    }
+
+    function resetFingerprintFeedback() {
+        root.fprintFailureCount = 0;
+        root.fprintFeedbackVisible = false;
+        fprintFeedbackResetTimer.stop();
+    }
+
+    function startFprintStatusMonitor() {
+        if (!root.greeterPamHasFprint || !SettingsData.greeterEnableFprint)
+            return;
+        fprintMonitorStopTimer.stop();
+        if (fprintStatusMonitor.running)
+            return;
+        fprintStatusMonitor.running = true;
+    }
+
+    function stopFprintStatusMonitor() {
+        fprintMonitorStopTimer.stop();
+        if (fprintStatusMonitor.running)
+            fprintStatusMonitor.running = false;
+    }
+
+    function handleFprintStatusLine(line) {
+        const match = line.match(/VerifyStatus\s*\(\s*['"]([^'"]+)['"]\s*,\s*(true|false)\s*\)/);
+        if (!match || match[2] !== "true" || match[1] !== "verify-no-match")
+            return;
+        if (root.fprintFailureCount >= root.greeterFprintMaxTries)
+            return;
+        root.fprintFailureCount = root.fprintFailureCount + 1;
+        root.fprintFeedbackVisible = true;
+        if (root.fprintFailureCount >= root.greeterFprintMaxTries) {
+            fprintFeedbackResetTimer.stop();
+            return;
+        }
+        fprintFeedbackResetTimer.restart();
     }
 
     Component.onDestruction: {
@@ -745,6 +818,15 @@ Item {
         onExited: function (exitCode, exitStatus) {
             if (!root.fprintdProbeComplete)
                 root.maybeAutoStartExternalAuth(); // PAM-only fallback stays active
+        }
+    }
+
+    Process {
+        id: fprintStatusMonitor
+        running: false
+        command: ["gdbus", "monitor", "--system", "--dest", "net.reactivated.Fprint"]
+        stdout: SplitParser {
+            onRead: line => root.handleFprintStatusLine(line)
         }
     }
 
@@ -1125,6 +1207,11 @@ Item {
             if (responseRequired) {
                 GreeterState.awaitingExternalAuth = false;
                 GreeterState.pendingPasswordResponse = true;
+                fprintMonitorStopTimer.restart();
+                if (root.fprintFailureCount < root.greeterFprintMaxTries) {
+                    root.fprintFeedbackVisible = false;
+                    fprintFeedbackResetTimer.stop();
+                }
                 const hasPasswordBuffer = GreeterState.passwordBuffer && GreeterState.passwordBuffer.length > 0;
                 if (!GreeterState.passwordSubmitRequested && hasPasswordBuffer)
                     GreeterState.passwordSubmitRequested = true;
@@ -1143,6 +1230,7 @@ Item {
                 GreeterState.pendingPasswordResponse = false;
                 GreeterState.authPromptText = "";
                 GreeterState.passwordSubmitRequested = false;
+                root.stopFprintStatusMonitor();
             }
         }
 
@@ -1152,6 +1240,8 @@ Item {
             GreeterState.passwordSubmitRequested = false;
             passwordFailureCount = 0;
             clearAuthFeedback();
+            resetFingerprintFeedback();
+            stopFprintStatusMonitor();
             const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
             const sessionPath = GreeterState.selectedSessionPath || GreeterState.sessionPaths[GreeterState.currentSessionIndex];
             const sessionDesktopId = GreeterState.selectedSessionDesktopId || GreeterState.sessionDesktopIds[GreeterState.currentSessionIndex] || desktopIdFromPath(sessionPath);
@@ -1192,6 +1282,7 @@ Item {
             GreeterState.awaitingExternalAuth = false;
             GreeterState.pendingPasswordResponse = false;
             GreeterState.passwordSubmitRequested = false;
+            stopFprintStatusMonitor();
             launchTimeout.stop();
             GreeterState.unlocking = false;
             if (isLikelyLockoutMessage(message)) {
@@ -1213,6 +1304,7 @@ Item {
             GreeterState.awaitingExternalAuth = false;
             GreeterState.pendingPasswordResponse = false;
             GreeterState.passwordSubmitRequested = false;
+            stopFprintStatusMonitor();
             launchTimeout.stop();
             GreeterState.unlocking = false;
             GreeterState.pamState = "error";
@@ -1263,6 +1355,21 @@ Item {
         id: placeholderDelay
         interval: Timing.holdLong
         onTriggered: clearAuthFeedback()
+    }
+
+    Timer {
+        id: fprintFeedbackResetTimer
+        interval: Timing.holdLong
+        onTriggered: {
+            if (root.fprintFailureCount < root.greeterFprintMaxTries)
+                root.fprintFeedbackVisible = false;
+        }
+    }
+
+    Timer {
+        id: fprintMonitorStopTimer
+        interval: 500
+        onTriggered: root.stopFprintStatusMonitor()
     }
 
     LockPowerMenu {

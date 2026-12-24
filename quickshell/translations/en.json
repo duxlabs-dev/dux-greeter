@@ -8,25 +8,25 @@
   {
     "term": "Authentication error - try again",
     "context": "Authentication error - try again",
-    "reference": "Modules/Greetd/GreeterContent.qml:323",
+    "reference": "Modules/Greetd/GreeterContent.qml:352",
     "comment": ""
   },
   {
     "term": "Authentication failed - attempt %1 of %2",
     "context": "Authentication failed - attempt %1 of %2",
-    "reference": "Modules/Greetd/GreeterContent.qml:331",
+    "reference": "Modules/Greetd/GreeterContent.qml:360",
     "comment": ""
   },
   {
     "term": "Authentication failed - lockout can occur",
     "context": "Authentication failed - lockout can occur",
-    "reference": "Modules/Greetd/GreeterContent.qml:333",
+    "reference": "Modules/Greetd/GreeterContent.qml:362",
     "comment": ""
   },
   {
     "term": "Authentication failed - try again",
     "context": "Authentication failed - try again",
-    "reference": "Modules/Greetd/GreeterContent.qml:335",
+    "reference": "Modules/Greetd/GreeterContent.qml:364",
     "comment": ""
   },
   {
@@ -38,25 +38,25 @@
   {
     "term": "Awaiting face authentication",
     "context": "Awaiting face authentication",
-    "reference": "Modules/Greetd/GreeterContent.qml:135",
+    "reference": "Modules/Greetd/GreeterContent.qml:138",
     "comment": ""
   },
   {
     "term": "Awaiting fingerprint authentication",
     "context": "Awaiting fingerprint authentication",
-    "reference": "Modules/Greetd/GreeterContent.qml:133",
+    "reference": "Modules/Greetd/GreeterContent.qml:136",
     "comment": ""
   },
   {
     "term": "Awaiting fingerprint or security key authentication",
     "context": "Awaiting fingerprint or security key authentication",
-    "reference": "Modules/Greetd/GreeterContent.qml:131",
+    "reference": "Modules/Greetd/GreeterContent.qml:134",
     "comment": ""
   },
   {
     "term": "Awaiting security key authentication",
     "context": "Awaiting security key authentication",
-    "reference": "Modules/Greetd/GreeterContent.qml:136",
+    "reference": "Modules/Greetd/GreeterContent.qml:139",
     "comment": ""
   },
   {
@@ -76,6 +76,12 @@
     "context": "Fingerprint",
     "reference": "Modules/Greetd/GreeterAuthWidget.qml:677",
     "comment": ""
+  },
+  {
+    "term": "Fingerprint not recognized (%1/%2). Please try again or use password.",
+    "context": "Fingerprint not recognized (%1/%2). Please try again or use password.",
+    "reference": "Modules/Greetd/GreeterContent.qml:146",
+    "comment": "lock screen message, %1 is attempts used, %2 is max attempts"
   },
   {
     "term": "Hide password",
@@ -99,6 +105,12 @@
     "term": "Login",
     "context": "Login",
     "reference": "Modules/Greetd/GreeterAuthWidget.qml:729",
+    "comment": ""
+  },
+  {
+    "term": "Maximum fingerprint attempts reached. Please use password.",
+    "context": "Maximum fingerprint attempts reached. Please use password.",
+    "reference": "Modules/Greetd/GreeterContent.qml:145",
     "comment": ""
   },
   {
@@ -140,7 +152,7 @@
   {
     "term": "Too many failed attempts - account may be locked",
     "context": "Too many failed attempts - account may be locked",
-    "reference": "Modules/Greetd/GreeterContent.qml:325",
+    "reference": "Modules/Greetd/GreeterContent.qml:354",
     "comment": ""
   },
   {
