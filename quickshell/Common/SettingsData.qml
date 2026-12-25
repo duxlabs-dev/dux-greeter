@@ -186,7 +186,7 @@ Singleton {
         // DMS versions before the greeter list only synced the lock widgets.
         if (!("greeterWidgetInstances" in settings) && Array.isArray(settings.lockScreenWidgetInstances))
             root.greeterWidgetInstances = Spec.greeterWidgetsFromLock(settings.lockScreenWidgetInstances, []);
-        if (settings.configVersion < 54)
+        if (settings.configVersion < 55)
             root.greeterWidgetInstances = Spec.withDateFormats(greeterWidgetInstances, settings.lockDateFormat, true);
         if (typeof Theme !== "undefined")
             Theme.applyGreeterTheme(currentThemeName);
