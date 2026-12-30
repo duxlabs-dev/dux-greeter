@@ -90,7 +90,7 @@
             pname = "dms-greeter";
             src = ./.;
             modRoot = "core";
-            vendorHash = "sha256-VJU4Edmm4GiJznOtYu97Y4pkt66o16CGLiagc1DSeOU=";
+            vendorHash = "sha256-woqG5FkLqVUeZt1dmdCAtrSf616WAaYAIsLX3meGjzc=";
 
             subPackages = [ "cmd/dms-greeter" ];
 
