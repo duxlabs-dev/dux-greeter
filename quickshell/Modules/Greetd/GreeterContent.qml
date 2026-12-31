@@ -1181,6 +1181,8 @@ Item {
             pendingLaunchCommand = sessionCmd;
             pendingLaunchSessionId = sessionDesktopId;
             pendingLaunchEnv = sessionLaunchEnv(sessionDesktopId, sessionDesktopNames).concat(["DMS_GREETER_AUTH_TIME=" + Math.floor(Date.now() / 1000)]);
+            // Said either way: the user's service manager may still hold what the last session was told.
+            pendingLaunchEnv.push("DMS_GREETER_AUTO_LOGIN=" + (root.autoLoginOnSuccess ? "1" : "0"));
             if (Quickshell.env("DMS_VOID") === "1")
                 pendingLaunchEnv.push("LIBSEAT_BACKEND=logind");
             memoryFlushTimer.restart();
