@@ -67,6 +67,22 @@ Singleton {
         return true;
     }
 
+    function powerOffMonitors() {
+        return send({
+            "Action": {
+                "PowerOffMonitors": {}
+            }
+        });
+    }
+
+    function powerOnMonitors() {
+        return send({
+            "Action": {
+                "PowerOnMonitors": {}
+            }
+        });
+    }
+
     function getCurrentKeyboardLayoutName() {
         if (currentKeyboardLayoutIndex >= 0 && currentKeyboardLayoutIndex < keyboardLayoutNames.length)
             return keyboardLayoutNames[currentKeyboardLayoutIndex];

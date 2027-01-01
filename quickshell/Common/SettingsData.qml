@@ -93,6 +93,11 @@ Singleton {
     property bool greeterEnableFprint: Spec.SPEC.greeterEnableFprint.def
     property bool greeterEnableU2f: Spec.SPEC.greeterEnableU2f.def
 
+    property int acMonitorTimeout: Spec.SPEC.acMonitorTimeout.def
+    property int acPostLockMonitorTimeout: Spec.SPEC.acPostLockMonitorTimeout.def
+    property int batteryMonitorTimeout: Spec.SPEC.batteryMonitorTimeout.def
+    property int batteryPostLockMonitorTimeout: Spec.SPEC.batteryPostLockMonitorTimeout.def
+
     property bool powerActionConfirm: Spec.SPEC.powerActionConfirm.def
     property real powerActionHoldDuration: Spec.SPEC.powerActionHoldDuration.def
     property var powerMenuActions: Spec.SPEC.powerMenuActions.def
