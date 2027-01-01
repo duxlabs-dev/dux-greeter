@@ -140,7 +140,7 @@ func TestSyncGreeterPamConfigWithDeps(t *testing.T) {
 		got := readFileString(t, env.greetdPath)
 		for _, want := range []string{
 			GreeterPamManagedBlockStart,
-			"auth sufficient pam_fprintd.so max-tries=2 timeout=10",
+			"auth sufficient pam_fprintd.so max-tries=15 timeout=20",
 			"auth sufficient pam_u2f.so cue nouserok timeout=10",
 			GreeterPamManagedBlockEnd,
 		} {
@@ -249,7 +249,7 @@ func TestSyncAuthConfigWithDeps(t *testing.T) {
 		}
 
 		greetd := readFileString(t, env.greetdPath)
-		if !strings.Contains(greetd, "auth sufficient pam_fprintd.so max-tries=2 timeout=10") {
+		if !strings.Contains(greetd, "auth sufficient pam_fprintd.so max-tries=15 timeout=20") {
 			t.Fatalf("expected greetd PAM to receive fingerprint auth block:\n%s", greetd)
 		}
 		if strings.Contains(greetd, "auth sufficient pam_u2f.so cue nouserok timeout=10") {
@@ -266,7 +266,7 @@ func TestSyncAuthConfigWithDeps(t *testing.T) {
 		env.writePamFile(t, "system-auth", "auth sufficient pam_unix.so\naccount required pam_unix.so\n")
 		env.writePamFile(t, "greetd", "#%PAM-1.0\nauth include system-auth\n"+
 			GreeterPamManagedBlockStart+"\n"+
-			"auth sufficient pam_fprintd.so max-tries=2 timeout=10\n"+
+			"auth sufficient pam_fprintd.so max-tries=15 timeout=20\n"+
 			GreeterPamManagedBlockEnd+"\n")
 
 		var logs []string
