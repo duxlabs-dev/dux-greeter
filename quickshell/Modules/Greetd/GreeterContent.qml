@@ -127,6 +127,8 @@ Item {
     readonly property string externalAuthStatusMessage: {
         if (!externalAuthInProgress)
             return "";
+        if (GreeterState.authInfoMessage)
+            return GreeterState.authInfoMessage;
         if (greeterPamHasFprint && greeterPamHasU2f)
             return I18n.tr("Awaiting fingerprint or security key authentication");
         if (greeterPamHasFprint)
@@ -135,7 +137,19 @@ Item {
             return I18n.tr("Awaiting face authentication");
         return I18n.tr("Awaiting security key authentication");
     }
-    readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
+    readonly property string externalAuthFallbackMessage: {
+        if (!GreeterState.externalAuthFallback || !GreeterState.pendingPasswordResponse || externalAuthInProgress || !greeterExternalAuthAvailable || GreeterState.passwordBuffer.length > 0)
+            return "";
+        if (greeterPamHasFprint && greeterPamHasU2f)
+            return I18n.tr("Enter password or press Tab to retry fingerprint or security key", "greeter hint after fingerprint or security key auth falls back to password");
+        if (greeterPamHasFprint)
+            return I18n.tr("Enter password or press Tab to retry fingerprint", "greeter hint after fingerprint auth falls back to password");
+        if (greeterPamHasFaceAuth)
+            return I18n.tr("Enter password or press Tab to retry face authentication", "greeter hint after face auth falls back to password");
+        return I18n.tr("Enter password or press Tab to retry security key", "greeter hint after security key auth falls back to password");
+    }
+    readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage || externalAuthFallbackMessage
+    readonly property bool authDisplayMessageIsError: GreeterState.pamState !== "" || GreeterState.authFeedbackIsError
     readonly property bool autoLoginAvailable: GreetdSettings.rememberLastUser && GreetdSettings.rememberLastSession
     readonly property bool multipleUsersAvailable: GreeterUsersService.loaded && GreeterUsersService.users.length > 1
     // Single-user systems get the picker too when auto-login is available, so the
@@ -337,8 +351,10 @@ Item {
     }
 
     function clearAuthFeedback() {
+        placeholderDelay.stop();
         GreeterState.pamState = "";
         GreeterState.authFeedbackMessage = "";
+        GreeterState.authFeedbackIsError = false;
     }
 
     Connections {
@@ -620,12 +636,17 @@ Item {
         GreeterState.showPasswordInput = true;
         root.userListOpen = false;
         GreeterState.passwordBuffer = "";
+        GreeterState.authInfoMessage = "";
+        GreeterState.externalAuthFallback = false;
         GreeterState.pendingPasswordResponse = false;
         GreeterState.passwordSubmitRequested = false;
         maybeAutoStartExternalAuth();
     }
 
     function submitBufferedPassword() {
+        clearAuthFeedback();
+        GreeterState.authInfoMessage = "";
+        GreeterState.externalAuthFallback = false;
         GreeterState.pendingPasswordResponse = false;
         GreeterState.passwordSubmitRequested = false;
         GreeterState.awaitingExternalAuth = false;
@@ -648,13 +669,18 @@ Item {
                 Greetd.cancelSession();
             else if (GreeterState.pendingPasswordResponse && submitPassword)
                 submitBufferedPassword();
-            else if (submitPassword)
+            else if (submitPassword) {
+                clearAuthFeedback();
                 GreeterState.passwordSubmitRequested = true;
+            }
             if (Greetd.state !== GreetdState.Inactive)
                 return;
         }
         if (!submitPassword && !hasPasswordBuffer && !root.greeterExternalAuthAvailable)
             return;
+        clearAuthFeedback();
+        GreeterState.authInfoMessage = "";
+        GreeterState.externalAuthFallback = false;
         GreeterState.pendingPasswordResponse = false;
         GreeterState.passwordSubmitRequested = submitPassword;
         GreeterState.awaitingExternalAuth = !submitPassword && !hasPasswordBuffer && root.greeterExternalAuthAvailable;
@@ -1120,27 +1146,49 @@ Item {
             // greetd answers a cancelled session's pending request after cancelSession() already went Inactive.
             if (Greetd.state === GreetdState.Inactive)
                 return;
-            GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
+            const trimmed = (message || "").trim();
+            GreeterState.authPromptText = responseRequired ? trimmed.replace(/:\s*$/, "").trim() : "";
             if (responseRequired) {
+                const fellBackFromExternal = GreeterState.awaitingExternalAuth && !GreeterState.passwordSubmitRequested;
                 GreeterState.awaitingExternalAuth = false;
+                GreeterState.authInfoMessage = "";
                 GreeterState.pendingPasswordResponse = true;
-                const hasPasswordBuffer = GreeterState.passwordBuffer && GreeterState.passwordBuffer.length > 0;
-                if (!GreeterState.passwordSubmitRequested && hasPasswordBuffer)
-                    GreeterState.passwordSubmitRequested = true;
+                GreeterState.externalAuthFallback = fellBackFromExternal;
                 if (GreeterState.passwordSubmitRequested && !root.submitBufferedPassword())
                     GreeterState.passwordSubmitRequested = false;
                 return;
             }
             GreeterState.pendingPasswordResponse = false;
+            GreeterState.externalAuthFallback = false;
             if (!GreeterState.passwordSubmitRequested)
                 GreeterState.awaitingExternalAuth = root.greeterExternalAuthAvailable;
+            if (!trimmed)
+                return;
+            if (error) {
+                if (GreeterState.passwordSubmitRequested)
+                    return;
+                GreeterState.authFeedbackMessage = trimmed;
+                GreeterState.authFeedbackIsError = true;
+                placeholderDelay.restart();
+                return;
+            }
+            const infoChanged = trimmed !== GreeterState.authInfoMessage;
+            GreeterState.authInfoMessage = trimmed;
+            if (infoChanged && GreeterState.pamState === "")
+                clearAuthFeedback();
         }
 
         function onStateChanged() {
+            if (Greetd.state === GreetdState.Authenticating) {
+                placeholderDelay.stop();
+                return;
+            }
             if (Greetd.state === GreetdState.Inactive) {
                 GreeterState.awaitingExternalAuth = false;
                 GreeterState.pendingPasswordResponse = false;
                 GreeterState.authPromptText = "";
+                GreeterState.authInfoMessage = "";
+                GreeterState.externalAuthFallback = false;
                 GreeterState.passwordSubmitRequested = false;
             }
         }
@@ -1149,6 +1197,8 @@ Item {
             GreeterState.awaitingExternalAuth = false;
             GreeterState.pendingPasswordResponse = false;
             GreeterState.passwordSubmitRequested = false;
+            GreeterState.authInfoMessage = "";
+            GreeterState.externalAuthFallback = false;
             passwordFailureCount = 0;
             clearAuthFeedback();
             const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
@@ -1158,6 +1208,7 @@ Item {
             if (!sessionCmd) {
                 GreeterState.pamState = "error";
                 GreeterState.authFeedbackMessage = currentAuthMessage();
+                GreeterState.authFeedbackIsError = true;
                 placeholderDelay.restart();
                 Greetd.cancelSession();
                 return;
@@ -1193,6 +1244,8 @@ Item {
             GreeterState.awaitingExternalAuth = false;
             GreeterState.pendingPasswordResponse = false;
             GreeterState.passwordSubmitRequested = false;
+            GreeterState.authInfoMessage = "";
+            GreeterState.externalAuthFallback = false;
             launchTimeout.stop();
             GreeterState.unlocking = false;
             if (isLikelyLockoutMessage(message)) {
@@ -1202,6 +1255,7 @@ Item {
                 passwordFailureCount = passwordFailureCount + 1;
             }
             GreeterState.authFeedbackMessage = currentAuthMessage();
+            GreeterState.authFeedbackIsError = true;
             GreeterState.passwordBuffer = "";
             root.clearInput();
             placeholderDelay.restart();
@@ -1214,10 +1268,13 @@ Item {
             GreeterState.awaitingExternalAuth = false;
             GreeterState.pendingPasswordResponse = false;
             GreeterState.passwordSubmitRequested = false;
+            GreeterState.authInfoMessage = "";
+            GreeterState.externalAuthFallback = false;
             launchTimeout.stop();
             GreeterState.unlocking = false;
             GreeterState.pamState = "error";
             GreeterState.authFeedbackMessage = currentAuthMessage();
+            GreeterState.authFeedbackIsError = true;
             GreeterState.passwordBuffer = "";
             root.clearInput();
             placeholderDelay.restart();
@@ -1255,6 +1312,7 @@ Item {
             GreeterState.unlocking = false;
             GreeterState.pamState = "error";
             GreeterState.authFeedbackMessage = currentAuthMessage();
+            GreeterState.authFeedbackIsError = true;
             placeholderDelay.restart();
             Greetd.cancelSession();
         }

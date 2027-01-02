@@ -21,6 +21,9 @@ Singleton {
     property bool passwordSubmitRequested: false
     property string authPromptText: ""
     property string authFeedbackMessage: ""
+    property bool authFeedbackIsError: false
+    property string authInfoMessage: ""
+    property bool externalAuthFallback: false
 
     property var sessionList: []
     property var sessionExecs: []
@@ -41,5 +44,8 @@ Singleton {
         passwordSubmitRequested = false;
         authPromptText = "";
         authFeedbackMessage = "";
+        authFeedbackIsError = false;
+        authInfoMessage = "";
+        externalAuthFallback = false;
     }
 }
