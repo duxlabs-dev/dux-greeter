@@ -53,7 +53,8 @@ Singleton {
     property string clockFormat: Spec.SPEC.clockFormat.def
     property bool showSeconds: Spec.SPEC.showSeconds.def
     property bool padHours12Hour: Spec.SPEC.padHours12Hour.def
-    property bool useFahrenheit: Spec.SPEC.useFahrenheit.def
+    property string temperatureUnit: Spec.SPEC.temperatureUnit.def
+    readonly property bool useFahrenheit: Spec.fahrenheit(temperatureUnit, Qt.locale().measurementSystem)
     property bool useAutoLocation: Spec.SPEC.useAutoLocation.def
     property bool weatherEnabled: Spec.SPEC.weatherEnabled.def
 
@@ -77,7 +78,8 @@ Singleton {
     property string blurBorderCustomColor: Spec.SPEC.blurBorderCustomColor.def
     property real blurBorderOpacity: Spec.SPEC.blurBorderOpacity.def
 
-    property string lockDateFormat: Spec.SPEC.lockDateFormat.def
+    property string regionDateFormat: Spec.SPEC.regionDateFormat.def
+    readonly property string effectiveRegionDateFormat: regionDateFormat || Spec.DEFAULT_DATE_FORMAT
     property bool lockScreenShowPowerActions: Spec.SPEC.lockScreenShowPowerActions.def
     property bool lockScreenShowProfileImage: Spec.SPEC.lockScreenShowProfileImage.def
     property bool lockScreenShowWeather: Spec.SPEC.lockScreenShowWeather.def
@@ -173,6 +175,8 @@ Singleton {
             settings.motionDuration = motionStep(settings.animationDuration);
         if (settings.radiusStrength === undefined && settings.cornerRadius !== undefined)
             settings.radiusStrength = Shape.strengthFromRadius(settings.cornerRadius * Shape.corners.m / Shape.corners.l);
+        Spec.adoptTemperatureUnit(settings);
+        Spec.adoptLockDateFormat(settings);
         for (const key in Spec.SPEC) {
             if (!root.hasOwnProperty(key))
                 continue;
@@ -187,6 +191,8 @@ Singleton {
         // DMS versions before the greeter list only synced the lock widgets.
         if (!("greeterWidgetInstances" in settings) && Array.isArray(settings.lockScreenWidgetInstances))
             root.greeterWidgetInstances = Spec.greeterWidgetsFromLock(settings.lockScreenWidgetInstances, []);
+        if (settings.configVersion < 56)
+            root.greeterWidgetInstances = Spec.withDateFormats(greeterWidgetInstances, settings.lockDateFormat, true);
         if (typeof Theme !== "undefined")
             Theme.applyGreeterTheme(currentThemeName);
         loaded = true;
