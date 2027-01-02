@@ -1,77 +1,77 @@
 {
   "Authenticating...": {
-    "Authenticating...": ""
+    "Authenticating...": "正在驗證…"
   },
   "Authentication error - try again": {
-    "Authentication error - try again": "驗證錯誤 - 請再試一次"
+    "Authentication error - try again": "身分驗證出錯，請重試"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "認證失敗（第 %1 次，共 %2 次）"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "認證失敗 — 帳戶可能會被鎖定"
   },
   "Authentication failed - try again": {
-    "Authentication failed - try again": ""
+    "Authentication failed - try again": "身分驗證失敗，請重試"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "自動登入"
   },
   "Awaiting face authentication": {
-    "Awaiting face authentication": ""
+    "Awaiting face authentication": "等待人臉認證"
   },
   "Awaiting fingerprint authentication": {
-    "Awaiting fingerprint authentication": ""
+    "Awaiting fingerprint authentication": "等待指紋認證"
   },
   "Awaiting fingerprint or security key authentication": {
-    "Awaiting fingerprint or security key authentication": ""
+    "Awaiting fingerprint or security key authentication": "等待指紋或安全金鑰認證"
   },
   "Awaiting security key authentication": {
-    "Awaiting security key authentication": ""
+    "Awaiting security key authentication": "等待安全金鑰認證"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "返回使用者列表"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "人臉識別"
   },
   "Fingerprint": {
-    "Fingerprint": ""
+    "Fingerprint": "指紋"
   },
   "Hide password": {
-    "Hide password": ""
+    "Hide password": "隱藏密碼"
   },
   "Keyboard": {
-    "Keyboard": ""
+    "Keyboard": "鍵盤"
   },
   "Logging in...": {
-    "Logging in...": ""
+    "Logging in...": "登入中…"
   },
   "Login": {
     "Login": "登入"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "不在列表中？"
   },
   "Password...": {
-    "Password...": ""
+    "Password...": "密碼…"
   },
   "Power Options": {
-    "Power Options": ""
+    "Power Options": "電源選項"
   },
   "Security key": {
-    "Security key": ""
+    "Security key": "安全金鑰"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "選擇使用者…"
   },
   "Show password": {
-    "Show password": ""
+    "Show password": "顯示密碼"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "失敗次數過多 — 帳戶可能已被鎖定"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "使用者名稱…"
   }
 }

@@ -6,16 +6,16 @@
     "Authentication error - try again": "身份验证出错，请重试"
   },
   "Authentication failed - attempt %1 of %2": {
-    "Authentication failed - attempt %1 of %2": ""
+    "Authentication failed - attempt %1 of %2": "认证失败（第 %1 次，共 %2 次）"
   },
   "Authentication failed - lockout can occur": {
-    "Authentication failed - lockout can occur": ""
+    "Authentication failed - lockout can occur": "认证失败 — 账户可能会被锁定"
   },
   "Authentication failed - try again": {
     "Authentication failed - try again": "身份验证失败，请重试"
   },
   "Auto-login": {
-    "Auto-login": ""
+    "Auto-login": "自动登录"
   },
   "Awaiting face authentication": {
     "Awaiting face authentication": "等待人脸认证"
@@ -30,10 +30,10 @@
     "Awaiting security key authentication": "等待安全密钥认证"
   },
   "Back to user list": {
-    "Back to user list": ""
+    "Back to user list": "返回用户列表"
   },
   "Face recognition": {
-    "Face recognition": ""
+    "Face recognition": "人脸识别"
   },
   "Fingerprint": {
     "Fingerprint": "指纹"
@@ -51,7 +51,7 @@
     "Login": "登录"
   },
   "Not listed?": {
-    "Not listed?": ""
+    "Not listed?": "不在列表中？"
   },
   "Password...": {
     "Password...": "密码…"
@@ -63,15 +63,15 @@
     "Security key": "安全密钥"
   },
   "Select user...": {
-    "Select user...": ""
+    "Select user...": "选择用户…"
   },
   "Show password": {
     "Show password": "显示密码"
   },
   "Too many failed attempts - account may be locked": {
-    "Too many failed attempts - account may be locked": ""
+    "Too many failed attempts - account may be locked": "失败次数过多 — 账户可能已被锁定"
   },
   "Username...": {
-    "Username...": ""
+    "Username...": "用户名…"
   }
 }
