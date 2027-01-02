@@ -11,20 +11,28 @@ Singleton {
 
     property int refCount: 0
 
-    property var weather: ({
+    property var weather: emptyWeather()
+
+    function emptyWeather() {
+        return {
             "available": false,
             "temp": 0,
             "tempF": 0,
             "wCode": 0,
             "isDay": true
-        })
+        };
+    }
 
     property var location: null
+    // Both files reload when the selected user changes, and the location may differ between users.
+    readonly property bool ready: SettingsData.loaded && SessionData.loaded
+    onReadyChanged: {
+        if (ready)
+            resetLocation();
+    }
     property int retryAttempts: 0
     property int maxRetryAttempts: 3
     property int retryDelay: 30000
-    property int lastFetchTime: 0
-    property int minFetchInterval: 30000
     property int persistentRetryCount: 0
 
     readonly property var lowPriorityCmd: ["nice", "-n", "19", "ionice", "-c3"]
@@ -128,35 +136,23 @@ Singleton {
     }
 
     function updateLocation() {
-        if (SettingsData.useAutoLocation) {
+        if (!ready)
+            return;
+
+        const region = SessionData.weatherFollowsRegion;
+        if (region ? SessionData.regionLocationAuto : SettingsData.useAutoLocation) {
             ipLocationFetcher.running = true;
             return;
         }
 
-        const coords = SessionData.weatherCoordinates;
-        const cityName = SessionData.weatherLocation;
-
-        if (coords) {
-            const parts = coords.split(",");
-            if (parts.length === 2) {
-                const lat = parseFloat(parts[0]);
-                const lon = parseFloat(parts[1]);
-                if (!isNaN(lat) && !isNaN(lon)) {
-                    setLocation(lat, lon);
-                    fetchWeather(lat, lon);
-                    return;
-                }
-            }
-        }
-
-        if (!cityName) {
-            root.handleWeatherFailure();
+        const location = region ? SessionData.regionLocation : SessionData.weatherLocation;
+        if (!location) {
+            handleNoLocation();
             return;
         }
 
-        const geocodeUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(cityName) + "&count=1&language=en&format=json";
-        cityGeocodeFetcher.command = lowPriorityCmd.concat(curlBaseCmd).concat([geocodeUrl]);
-        cityGeocodeFetcher.running = true;
+        setLocation(location.latitude, location.longitude);
+        fetchWeather(location.latitude, location.longitude);
     }
 
     function fetchWeather(lat, lon) {
@@ -173,12 +169,7 @@ Singleton {
             lon = location.longitude;
         }
 
-        if (weatherFetcher.running) {
-            return;
-        }
-
-        const now = Date.now();
-        if (now - root.lastFetchTime < root.minFetchInterval) {
+        if (weatherFetcher.running && !weatherFetcher.cancelled) {
             return;
         }
 
@@ -187,14 +178,28 @@ Singleton {
             return;
         }
 
-        root.lastFetchTime = now;
         weatherFetcher.command = lowPriorityCmd.concat(curlBaseCmd).concat([apiUrl]);
         weatherFetcher.running = true;
     }
 
-    function forceRefresh() {
-        root.lastFetchTime = 0;
+    function resetLocation() {
+        cancelFetch(ipLocationFetcher);
+        cancelFetch(weatherFetcher);
+        retryTimer.stop();
+        persistentRetryTimer.stop();
+        retryAttempts = 0;
+        persistentRetryCount = 0;
+        location = null;
+        weather = emptyWeather();
         fetchWeather();
+    }
+
+    // A stopped process still reports its output and exit, and only then starts a queued rerun.
+    function cancelFetch(fetcher) {
+        if (!fetcher.running)
+            return;
+        fetcher.cancelled = true;
+        fetcher.running = false;
     }
 
     function handleWeatherSuccess() {
@@ -203,6 +208,16 @@ Singleton {
         if (persistentRetryTimer.running) {
             persistentRetryTimer.stop();
         }
+    }
+
+    function handleNoLocation() {
+        retryTimer.stop();
+        persistentRetryTimer.stop();
+        retryAttempts = 0;
+        persistentRetryCount = 0;
+        weather = Object.assign({}, weather, {
+            "available": false
+        });
     }
 
     function handleWeatherFailure() {
@@ -221,11 +236,14 @@ Singleton {
 
     Process {
         id: ipLocationFetcher
+        property bool cancelled: false
         running: false
         command: lowPriorityCmd.concat(curlBaseCmd).concat(["http://ip-api.com/json/"])
 
         stdout: StdioCollector {
             onStreamFinished: {
+                if (ipLocationFetcher.cancelled)
+                    return;
                 const raw = text.trim();
                 if (!raw || raw[0] !== "{") {
                     root.handleWeatherFailure();
@@ -255,41 +273,10 @@ Singleton {
         }
 
         onExited: exitCode => {
-            if (exitCode !== 0) {
-                root.handleWeatherFailure();
+            if (cancelled) {
+                cancelled = false;
+                return;
             }
-        }
-    }
-
-    Process {
-        id: cityGeocodeFetcher
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = text.trim();
-                if (!raw || raw[0] !== "{") {
-                    root.handleWeatherFailure();
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(raw);
-                    const results = data.results;
-
-                    if (!results || results.length === 0) {
-                        throw new Error("No results found");
-                    }
-
-                    root.setLocation(results[0].latitude, results[0].longitude);
-                    root.fetchWeather();
-                } catch (e) {
-                    root.handleWeatherFailure();
-                }
-            }
-        }
-
-        onExited: exitCode => {
             if (exitCode !== 0) {
                 root.handleWeatherFailure();
             }
@@ -298,10 +285,13 @@ Singleton {
 
     Process {
         id: weatherFetcher
+        property bool cancelled: false
         running: false
 
         stdout: StdioCollector {
             onStreamFinished: {
+                if (weatherFetcher.cancelled)
+                    return;
                 const raw = text.trim();
                 if (!raw || raw[0] !== "{") {
                     root.handleWeatherFailure();
@@ -333,6 +323,10 @@ Singleton {
         }
 
         onExited: exitCode => {
+            if (cancelled) {
+                cancelled = false;
+                return;
+            }
             if (exitCode !== 0) {
                 root.handleWeatherFailure();
             }
