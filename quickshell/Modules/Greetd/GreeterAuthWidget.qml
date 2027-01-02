@@ -28,7 +28,10 @@ Item {
     readonly property bool minimal: !pickerPhase && style === "minimal"
     readonly property string profileVisibility: cfg.profileVisibility ?? (cfg.showProfileImage === false ? "never" : "always")
     readonly property string passwordVisibility: cfg.passwordVisibility ?? (cfg.showPasswordField === false ? "typing" : "always")
-    readonly property bool authenticating: Greetd.state !== GreetdState.Inactive && !GreeterState.awaitingExternalAuth && !GreeterState.pendingPasswordResponse
+    readonly property bool externalAuthInProgress: root.host?.externalAuthInProgress ?? false
+    readonly property bool canTriggerExternalAuth: GreeterState.showPasswordInput && (root.host?.greeterExternalAuthAvailable ?? false) && !externalAuthInProgress && (Greetd.state === GreetdState.Inactive || GreeterState.pendingPasswordResponse) && !GreeterState.unlocking
+    readonly property string externalAuthIconName: root.host?.greeterPamHasFprint ? "fingerprint" : (root.host?.greeterPamHasFaceAuth ? "face" : "key")
+    readonly property bool authenticating: Greetd.state !== GreetdState.Inactive && ((!GreeterState.awaitingExternalAuth && !GreeterState.pendingPasswordResponse) || GreeterState.passwordSubmitRequested)
     readonly property bool failed: GreeterState.pamState !== ""
     readonly property bool inputVisible: !GreeterState.showPasswordInput || passwordVisibility !== "typing" || GreeterState.passwordBuffer.length > 0 || authenticating || GreeterState.unlocking || failed
     readonly property bool pickerAvailable: host?.pickerAvailable ?? false
@@ -138,7 +141,11 @@ Item {
                     strokeColor: {
                         if (root.failed)
                             return Theme.withAlpha(Theme.error, Theme.pendingOpacity);
-                        if (root.authenticating || GreeterState.passwordBuffer.length === 0)
+                        if (root.authenticating)
+                            return Theme.withAlpha(root.plainColor, Theme.stateLayerDrag);
+                        if (root.externalAuthInProgress)
+                            return Theme.withAlpha(root.accentColor, Theme.pendingOpacity);
+                        if (GreeterState.passwordBuffer.length === 0)
                             return Theme.withAlpha(root.plainColor, Theme.stateLayerDrag);
                         return Theme.withAlpha(root.accentColor, Theme.pendingOpacity);
                     }
@@ -248,7 +255,7 @@ Item {
             DIcon {
                 anchors.centerIn: parent
                 visible: !root.showProfileImage
-                name: GreeterState.unlocking ? "lock_open" : "lock"
+                name: GreeterState.unlocking ? "lock_open" : (root.externalAuthInProgress ? root.externalAuthIconName : "lock")
                 size: Theme.iconSizeLarge
                 color: ringIndicator.toneColor
             }
@@ -482,12 +489,18 @@ Item {
                         id: lockIcon
                         anchors.centerIn: parent
                         visible: !(root.morph && root.authenticating)
-                        name: GreeterState.showPasswordInput ? "lock" : "person"
+                        name: {
+                            if (!GreeterState.showPasswordInput)
+                                return "person";
+                            if (root.externalAuthInProgress)
+                                return root.externalAuthIconName;
+                            return "lock";
+                        }
                         size: Theme.iconSizeSmall
                         color: {
                             if (root.morph)
                                 return root.failed ? Theme.onErrorContainer : Theme.onPrimaryContainer;
-                            if (inputField.inputFocused)
+                            if (root.externalAuthInProgress || inputField.inputFocused)
                                 return root.accentColor;
                             return root.contained ? Theme.surfaceVariantText : Theme.withAlpha(root.plainColor, Theme.pendingOpacity);
                         }
@@ -500,7 +513,7 @@ Item {
                     property bool syncingFromState: false
                     readonly property bool masked: GreeterState.showPasswordInput && !passwordBox.showPassword
                     readonly property bool dotted: root.dots && masked
-                    readonly property bool tabStartsExternalAuth: GreeterState.showPasswordInput && text.length === 0 && (root.host?.greeterExternalAuthAvailable ?? false) && !root.host.externalAuthInProgress && (Greetd.state === GreetdState.Inactive || GreeterState.pendingPasswordResponse) && !GreeterState.unlocking
+                    readonly property bool tabStartsExternalAuth: text.length === 0 && root.canTriggerExternalAuth
 
                     anchors.left: placeholder.left
                     anchors.leftMargin: -contentPadding
@@ -541,6 +554,7 @@ Item {
                             if (inputField.text.length > 0) {
                                 root.clearInput();
                                 GreeterState.passwordBuffer = "";
+                                GreeterState.passwordSubmitRequested = false;
                                 event.accepted = true;
                                 return;
                             }
@@ -673,17 +687,31 @@ Item {
                 LockActionButton {
                     id: externalAuthButton
 
+                    focusPolicy: Qt.NoFocus
                     activeFocusOnTab: false
-                    tooltipText: root.host?.greeterPamHasFprint ? I18n.tr("Fingerprint") : (root.host?.greeterPamHasFaceAuth ? I18n.tr("Face recognition") : I18n.tr("Security key"))
+                    tooltipText: {
+                        if (GreeterState.externalAuthFallback) {
+                            if (root.host?.greeterPamHasFprint)
+                                return I18n.tr("Retry fingerprint", "greeter button tooltip to restart fingerprint authentication");
+                            if (root.host?.greeterPamHasFaceAuth)
+                                return I18n.tr("Retry face recognition", "greeter button tooltip to restart face authentication");
+                            return I18n.tr("Retry security key", "greeter button tooltip to restart security key authentication");
+                        }
+                        return root.host?.greeterPamHasFprint ? I18n.tr("Fingerprint") : (root.host?.greeterPamHasFaceAuth ? I18n.tr("Face recognition") : I18n.tr("Security key"));
+                    }
 
                     anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (enterButton.visible ? enterButton.left : parent.right)
                     anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
-                    iconName: root.host?.greeterPamHasFprint ? "fingerprint" : (root.host?.greeterPamHasFaceAuth ? "face" : "key")
+                    iconName: root.externalAuthIconName
+                    iconColor: GreeterState.externalAuthFallback ? root.accentColor : Theme.surfaceVariantText
                     buttonSize: Theme.buttonHeightXS
-                    visible: GreeterState.showPasswordInput && (root.host?.greeterExternalAuthAvailable ?? false) && GreeterState.passwordBuffer.length === 0 && !root.authenticating && !GreeterState.unlocking
+                    visible: root.canTriggerExternalAuth && GreeterState.passwordBuffer.length === 0 && !root.authenticating
                     enabled: visible
-                    onClicked: root.host.startAuthSession(false)
+                    onClicked: {
+                        root.host.startAuthSession(false);
+                        root.focusInput();
+                    }
                 }
 
                 LockActionButton {
@@ -807,7 +835,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         text: root.host?.authDisplayMessage ?? ""
-        color: GreeterState.authFeedbackMessage !== "" ? Theme.error : Theme.lockScreenContentColor
+        color: (root.host?.authDisplayMessageIsError ?? (GreeterState.authFeedbackMessage !== "")) ? Theme.error : Theme.lockScreenContentColor
         font.pixelSize: Theme.fontSizeSmall
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
